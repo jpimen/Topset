@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-11-22 - Remove the Coach load-mode dropdown
+
+- Replace the load-mode selector in each program row with a label for its current mode, keeping load values, percent basis, and RPE-derived display intact while reducing controls in the grid.
+
 ## 2026-11-17 - Keep both Athlete plans inside Program
 
 - Keep one Program item in the Athlete workspace sidebar, with an in-page switcher for the linked Coach plan and the Athlete's private plan.
