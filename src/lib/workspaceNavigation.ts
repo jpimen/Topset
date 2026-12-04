@@ -10,6 +10,7 @@ export function getWorkspaceNavigation(role: WorkspaceRole): WorkspaceNavigation
     ? [
       { label: 'Dashboard', to: '/coach' },
       { label: 'Programs', to: '/coach/programs' },
+      { label: 'Daily Check-In', to: '/coach/daily-check-in' },
       { label: 'Athletes', to: '/coach/athletes' },
       { label: 'Exercises', to: '/coach/exercises' },
       { label: 'Calculators', to: '/coach/calculators' },
@@ -20,6 +21,7 @@ export function getWorkspaceNavigation(role: WorkspaceRole): WorkspaceNavigation
     : [
       { label: 'Program', to: '/athlete/program' },
       { label: 'Train', to: '/athlete/my-program' },
+      { label: 'Daily Check-In', to: '/athlete/daily-check-in' },
       { label: 'Calculators', to: '/athlete/calculators' },
       { label: 'IPF Rulebook', to: '/athlete/rulebook' },
       { label: 'Profile', to: '/athlete/profile' },
