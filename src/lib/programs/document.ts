@@ -28,6 +28,16 @@ export function parseReps(value: string): { valid: boolean; min: number | null; 
   return { valid: min > 0 && max >= min, min, max, timed: false };
 }
 
+function parseLoadExpression(value: string): number | null {
+  const expression = value.trim().replace(/[×xX]/g, '*');
+  const match = expression.match(/^(\d+(?:\.\d+)?)\s*([+*\-])\s*(\d+(?:\.\d+)?)$/);
+  if (!match) return null;
+  const left = Number(match[1]);
+  const right = Number(match[3]);
+  const result = match[2] === '+' ? left + right : match[2] === '-' ? left - right : left * right;
+  return Number.isFinite(result) ? result : null;
+}
+
 export function validateLoad(value: string, mode: LoadMode, unit: 'kg' | 'lb', reps: string, rpe: number | null) {
   if (mode === 'none') return { valid: true, min: null, max: null, hint: null };
   if (mode === 'rpe') {
@@ -42,8 +52,10 @@ export function validateLoad(value: string, mode: LoadMode, unit: 'kg' | 'lb', r
       return { valid: false, min: null, max: null, hint: 'RPE load unavailable above 10 effective reps. Enter an absolute load.' };
     }
   }
-  const numbers = value.trim().match(/^(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?$/);
-  if (!numbers) return { valid: false, min: null, max: null, hint: 'Enter a load such as 130 or a range such as 130-132.5.' };
+  const expressionValue = parseLoadExpression(value);
+  const normalizedValue = expressionValue === null ? value.trim() : String(expressionValue);
+  const numbers = normalizedValue.match(/^(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?$/);
+  if (!numbers) return { valid: false, min: null, max: null, hint: 'Enter a load such as 130, a range such as 130-132.5, or a calculation such as 100+7.5.' };
   const first = mode === 'percent' ? Number(numbers[1]) : roundLoad(Number(numbers[1]), unit);
   const second = numbers[2] ? mode === 'percent' ? Number(numbers[2]) : roundLoad(Number(numbers[2]), unit) : first;
   if (first <= 0 || second <= 0 || second < first) return { valid: false, min: first, max: second, hint: 'Load values must be positive and the range must be in ascending order.' };
