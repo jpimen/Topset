@@ -121,12 +121,20 @@ export function ProgramsPage() {
           : <div className="program-list" role="list">{filtered.map((program) => {
             const programAssignments = assignmentsByProgram.get(program.id) ?? [];
             return <article className="program-list-row" key={program.id} role="listitem">
-              <div className="program-list-icon" aria-hidden="true"><span>P</span><i /></div>
+              <div className={`program-list-icon${programAssignments.length ? ' program-list-icon-assigned' : ''}`} role={programAssignments.length ? 'img' : undefined} aria-label={programAssignments.length ? `Assigned athletes: ${programAssignments.map((assignment) => assignment.athlete?.name ?? 'Athlete').join(', ')}` : undefined} aria-hidden={programAssignments.length ? undefined : true}>
+                {programAssignments.length === 0 ? <><span>P</span><i /></> : programAssignments.length === 1 ? (() => {
+                  const athlete = programAssignments[0];
+                  return photoUrls[athlete.athlete_id]
+                    ? <img className="program-mark-avatar program-mark-avatar-single" src={photoUrls[athlete.athlete_id]} alt="" />
+                    : <span className="program-mark-avatar program-mark-avatar-single program-mark-avatar-fallback">{athlete.athlete?.name.slice(0, 1).toUpperCase() ?? 'A'}</span>;
+                })() : <div className="program-avatar-stack" aria-hidden="true">{programAssignments.slice(0, 3).map((assignment, index) => <span key={assignment.id} className={`program-mark-avatar program-mark-avatar-stack-item program-mark-avatar-stack-${index}`}>
+                  {photoUrls[assignment.athlete_id] ? <img src={photoUrls[assignment.athlete_id]} alt="" /> : assignment.athlete?.name.slice(0, 1).toUpperCase() ?? 'A'}
+                </span>)}{programAssignments.length > 3 && <span className="program-avatar-overflow">+{programAssignments.length - 3}</span>}</div>}
+              </div>
               <div className="program-list-main">
                 <div className="program-card-heading"><div><Link className="program-card-title" to={`/coach/programs/${program.id}`}>{program.name}</Link><p className="program-card-meta"><span>{program.unit.toUpperCase()}</span><span className="program-meta-divider" aria-hidden="true">/</span><span>Updated {new Date(program.updated_at).toLocaleDateString()}</span></p></div><span className={`program-assignment-count${programAssignments.length ? ' has-assignees' : ''}`}>{programAssignments.length} {programAssignments.length === 1 ? 'athlete' : 'athletes'}</span></div>
                 {programAssignments.length ? <div className="program-assigned-athletes" aria-label={`${programAssignments.length} athletes assigned to ${program.name}`}>
                   {programAssignments.map((assignment) => <div className="program-assigned-athlete" key={assignment.id}>
-                    {photoUrls[assignment.athlete_id] ? <img className="program-athlete-avatar" src={photoUrls[assignment.athlete_id]} alt="" /> : <span className="program-athlete-avatar program-athlete-avatar-fallback" aria-hidden="true">{assignment.athlete?.name.slice(0, 1).toUpperCase() ?? 'A'}</span>}
                     <span><strong>{assignment.athlete?.name ?? 'Athlete'}</strong><small>{[assignment.athlete?.category || 'Athlete', assignment.athlete?.sex ? assignment.athlete.sex[0].toUpperCase() + assignment.athlete.sex.slice(1) : null, assignment.athlete?.weight_class || null].filter(Boolean).join(' · ')}</small></span>
                   </div>)}
                 </div> : <div className="program-roster-empty"><span className="program-roster-empty-mark" aria-hidden="true">+</span><span>No athletes assigned yet</span><span className="program-roster-empty-hint">Assign this program to start a roster</span></div>}
