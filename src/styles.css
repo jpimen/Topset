@@ -1219,6 +1219,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .row-actions button, .icon-button { min-width: 40px; min-height: 40px; }
   .save-indicator { min-height: 34px; justify-content: flex-start; }
   .week-navigation { gap: 8px; }
+  .block-navigation, .week-navigation-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .block-tabs, .week-tabs { width: 100%; max-width: 100%; }
+  .block-actions, .week-actions { width: 100%; align-items: center; gap: 8px; }
+  .block-actions { justify-content: flex-start; }
+  .week-actions { justify-content: flex-start; }
+  .block-navigation .button, .week-actions .button { min-height: 44px; padding: 0 14px; font-size: 12px; }
+  .week-actions .danger-quiet { margin-left: auto; }
   .week-tabs { padding-bottom: 4px; }
   .week-heading { align-items: flex-start; flex-direction: column; gap: 10px; padding: 10px 0; }
   .day-card-header { align-items: flex-start; flex-wrap: wrap; }
