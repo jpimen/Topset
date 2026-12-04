@@ -1,5 +1,26 @@
 # Decisions
 
+## 2026-11-22 - Remove the Coach load-mode dropdown
+
+- Replace the load-mode selector in each program row with a label for its current mode, keeping load values, percent basis, and RPE-derived display intact while reducing controls in the grid.
+
+## 2026-11-17 - Keep both Athlete plans inside Program
+
+- Keep one Program item in the Athlete workspace sidebar, with an in-page switcher for the linked Coach plan and the Athlete's private plan.
+- Keep the linked plan at `/athlete/program` and the personal plan at `/athlete/my-program` so each view has a focused page and direct navigation remains possible.
+- Keep the existing athlete-owned storage and access policy, so neither plan is merged with or exposed through the other.
+
+## 2026-11-17 - Keep Athlete personal programs private
+
+- Allow an Athlete to create and edit multiple personal programs on the My programs view, separate from the Coach-assigned plan.
+- Store the personal plan in its own athlete-owned table with RLS that permits access only to that Athlete; do not expose it to linked Coaches or assignments.
+- Keep the first personal editor focused on week, day, exercise, sets, reps, RPE, and load prescriptions; use the existing Coach-assigned workout logging flow only for Coach programs.
+
+## 2026-11-17 - Show coach invite request on the empty Athlete program page
+
+- Reuse the Athlete coach-link card beneath the no-assigned-program state so Athletes can paste a Coach invite URL or code and request a link without navigating to Profile.
+- Keep the existing pending and active connection states and request behavior shared with the Profile page.
+
 ## 2026-11-17 - Add sex to the Athlete training profile
 
 - Add an optional Male/Female selection to the Athlete profile and persist it on `profiles`; existing accounts remain unset until they choose.

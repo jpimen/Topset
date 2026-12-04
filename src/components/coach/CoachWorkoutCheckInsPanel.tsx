@@ -4,6 +4,7 @@ import { listActiveAssignments, type ProgramAssignment } from '../../lib/program
 import { listCoachLinks } from '../../lib/coachAthletes';
 import { useCoachId } from './useCoachId';
 import { loadWorkoutSessions, type AthleteWorkoutSession } from '../../lib/athlete/logs';
+import { loadProgram } from '../../lib/programs/repository';
 
 type CheckInContextValue = {
   assignments: ProgramAssignment[];
@@ -16,6 +17,7 @@ type CheckInContextValue = {
   loading: boolean;
   error: string;
   retry: () => void;
+  days: Array<{ id: string; name: string; weekName: string }>;
 };
 
 const CheckInContext = createContext<CheckInContextValue | null>(null);
@@ -40,6 +42,7 @@ export function CoachWorkoutCheckInsProvider({ preferredProgramId, children }: {
   const [assignmentsError, setAssignmentsError] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [response, setResponse] = useState<{ assignmentId: string; rows: CoachWorkoutCheckIn[]; sessions: AthleteWorkoutSession[] } | null>(null);
+  const [days, setDays] = useState<Array<{ id: string; name: string; weekName: string }>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retryKey, setRetryKey] = useState(0);
@@ -65,14 +68,22 @@ export function CoachWorkoutCheckInsProvider({ preferredProgramId, children }: {
         setAssignmentsLoading(false);
         setAssignmentsError('');
         const target = accessible.find((item) => item.id === selectedId) ?? accessible[0];
-        if (!target) { setResponse(null); setError(''); return; }
+        if (!target) { setResponse(null); setDays([]); setError(''); return; }
         try {
-          const [rows, sessions] = await Promise.all([loadCoachWorkoutCheckIns(target), loadWorkoutSessions(target.id)]);
-          if (active) { setResponse({ assignmentId: target.id, rows, sessions }); setError(''); }
+          const [rows, sessions, program] = await Promise.all([
+            loadCoachWorkoutCheckIns(target), loadWorkoutSessions(target.id),
+            target.sync_mode === 'snapshot' ? Promise.resolve(target.program_snapshot as { weeks?: Array<{ name: string; days: Array<{ id: string; name: string }> }> }) : loadProgram(target.program_id),
+          ]);
+          if (active) {
+            setResponse({ assignmentId: target.id, rows, sessions });
+            setDays((program.weeks ?? []).flatMap((week) => week.days.map((day) => ({ id: day.id, name: day.name, weekName: week.name }))));
+            setError('');
+          }
         } catch (cause) {
           console.error('Coach workout responses could not be refreshed.', cause);
           if (active) {
             setResponse(null);
+            setDays([]);
             setError('Athlete responses could not be refreshed. Previous values are hidden; retry to load current data.');
           }
         }
@@ -106,11 +117,17 @@ export function CoachWorkoutCheckInsProvider({ preferredProgramId, children }: {
   const matchingResponse = response?.assignmentId === selected?.id ? response : null;
   const value: CheckInContextValue = {
     assignments, assignmentsLoading, assignmentsError, selected, setSelectedId,
-    rows: matchingResponse?.rows ?? [],
+    rows: matchingResponse?.rows ?? [], days,
     sessions: matchingResponse?.sessions ?? [],
     loading, error, retry: () => setRetryKey((key) => key + 1),
   };
   return <CheckInContext.Provider value={value}>{children}</CheckInContext.Provider>;
+}
+
+export function useCoachDailyCheckInDays() {
+  const context = useContext(CheckInContext);
+  if (!context) throw new Error('Daily check-in page must be inside CoachWorkoutCheckInsProvider.');
+  return { days: context.days, loading: context.assignmentsLoading || context.loading, hasAssignments: context.assignments.length > 0 };
 }
 
 function valueOrDash(value: number | null, unit = '') {

@@ -9,10 +9,10 @@ describe('workspace navigation', () => {
 
   it('preserves the existing role destinations', () => {
     expect(getWorkspaceNavigation('coach').map(({ label }) => label)).toEqual([
-      'Dashboard', 'Programs', 'Athletes', 'Exercises', 'Calculators', 'IPF Rulebook', 'Profile', 'Settings',
+      'Dashboard', 'Programs', 'Daily Check-In', 'Athletes', 'Exercises', 'Calculators', 'IPF Rulebook', 'Profile', 'Settings',
     ]);
     expect(getWorkspaceNavigation('athlete').map(({ label }) => label)).toEqual([
-      'Program', 'Calculators', 'IPF Rulebook', 'Profile', 'Settings',
+      'Program', 'Train', 'Daily Check-In', 'Calculators', 'IPF Rulebook', 'Profile', 'Settings',
     ]);
   });
 });
