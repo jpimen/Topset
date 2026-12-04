@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { getLocalDraftForDay, storeWorkoutDraft } from '../../lib/athlete/logs';
 import { workoutDraftSchema, type AthleteDay, type WorkoutDraft } from '../../lib/athlete/types';
 import { athleteExerciseName, athleteLoadLabel, hasUsableExerciseName, isLoggablePrescription } from '../../lib/athlete/prescriptions';
@@ -190,9 +189,8 @@ export function AthleteWorkoutLogRows({ athleteId, assignmentId, day, unit, onEd
         </td>
       </tr>;
     })}
-    {draft && !loadError && <tr className="athlete-program-log-save-row"><td colSpan={8}><div className="athlete-program-log-save-controls">
-      <div><span className="checkin-status" role="status">{saving ? 'Saving changes…' : saveStatus || (pendingSync ? 'Waiting to sync' : 'Changes save automatically after a short pause.')}</span>{saveError && <p className="athlete-program-log-error" role="alert">{saveError}</p>}</div>
-      <div className="athlete-program-log-actions"><Link className="button button-secondary" to={`/athlete/post-video?${new URLSearchParams({ assignmentId, dayId: day.id, dayName: day.name })}`}>Post Video</Link></div>
-    </div></td></tr>}
+    {draft && !loadError && <tr className="athlete-program-log-save-row"><td colSpan={8}>
+      <span className="checkin-status" role="status">{saving ? 'Saving changes…' : saveStatus || (pendingSync ? 'Waiting to sync' : 'Changes save automatically after a short pause.')}</span>{saveError && <p className="athlete-program-log-error" role="alert">{saveError}</p>}
+    </td></tr>}
   </>;
 }

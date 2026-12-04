@@ -25,7 +25,7 @@ USER ROLES AND ACCOUNTS
 2. ATHLETE
 - Views the program assigned to them (read-only on the prescription)
 - Logs Load Lifted, RPE Lifted, and Athlete Notes
-- Records a private check-in alongside each assigned training day for bodyweight, sleep quality and hours, protein, calories, carbohydrates, and fatigue; each check-in is keyed to its assigned workout day and has no date selector. The athlete can read and change their entries; their currently linked coach can view entries for an active assignment.
+- Records private check-ins alongside assigned training days for bodyweight, sleep quality and hours, protein, calories, carbohydrates, and fatigue; each is keyed to its assigned workout day. The separate Daily Check-In page records dated bodyweight, sleep, nutrition, fatigue, stress, mood, and workout performance entries. The athlete can read and change their entries; their currently linked coach can view them.
 - Sees their own progress, PRs, and meet countdown
 - Cannot edit the coach's prescription, other athletes' data, or the builder
 
