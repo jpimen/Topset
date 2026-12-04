@@ -13,6 +13,9 @@ const dailyCheckInSchema = z.object({
   calories_kcal: z.number().int().min(0).max(20000).nullable(),
   carbs_grams: z.number().min(0).max(2000).nullable(),
   fatigue_level: z.number().int().min(1).max(10).nullable(),
+  stress_level: z.number().int().min(1).max(5).nullable(),
+  mood_level: z.number().int().min(1).max(5).nullable(),
+  workout_performance: z.number().int().min(1).max(5).nullable(),
   created_at: z.string().optional(),
   updated_at: z.string().optional(),
 });
