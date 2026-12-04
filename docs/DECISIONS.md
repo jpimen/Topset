@@ -429,7 +429,7 @@
 
 ## 2026-11-10 - Remove manual athlete workout save
 
-- Remove the Save changes button after autosave is established; keep the save and sync status visible and retain the separate Post Video action.
+- Remove the Save changes button after autosave is established; keep the save and sync status visible.
 
 ## 2026-11-10 - Silent athlete workout autosync
 
