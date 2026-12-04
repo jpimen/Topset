@@ -774,6 +774,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .coach-checkins-table thead th { color: var(--muted); font: 400 8px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .coach-checkins-table tbody th { color: var(--text); font-weight: 700; }
 .coach-checkins-table-vertical thead th:first-child { width: 48%; }
+.coach-daily-checkins-table { min-width: 980px; }
 .coach-checkins-table tbody th small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; font-weight: 500; }
 .coach-checkins-day-label, .coach-checkins-updated { margin: 8px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .coach-checkins-day-label { color: var(--gold-text); font: 9px var(--mono); text-transform: uppercase; }
