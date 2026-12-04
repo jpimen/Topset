@@ -775,6 +775,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .coach-checkins-table tbody th { color: var(--text); font-weight: 700; }
 .coach-checkins-table-vertical thead th:first-child { width: 48%; }
 .coach-daily-checkins-table { min-width: 980px; }
+.coach-daily-checkins-layout { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); align-items: start; gap: 18px; }
+.coach-daily-checkins-roster { padding: 16px; display: grid; gap: 7px; }
+.coach-daily-checkins-roster h2 { margin: 0 0 6px; color: var(--text); font: 700 17px var(--display); }
+.coach-daily-roster-item { min-width: 0; padding: 10px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid transparent; border-radius: 8px; color: var(--secondary); background: transparent; font: 600 11px 'Plus Jakarta Sans', sans-serif; text-align: left; cursor: pointer; }
+.coach-daily-roster-item:hover, .coach-daily-roster-item.active { color: var(--text); border-color: var(--border); background: var(--surface-control); }
+.coach-daily-roster-item > span:last-child { min-width: 22px; padding: 3px 6px; border-radius: 999px; color: var(--gold-text); background: var(--surface-control); font: 9px var(--mono); text-align: center; }
+.coach-daily-roster-empty { margin: 5px 0; color: var(--muted); font-size: 11px; }
+.coach-daily-checkins-results { min-width: 0; }
+@media (max-width: 760px) {
+  .coach-daily-checkins-layout { grid-template-columns: minmax(0, 1fr); }
+  .coach-daily-checkins-roster { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+  .coach-daily-checkins-roster h2 { grid-column: 1 / -1; }
+}
 .coach-checkins-table tbody th small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; font-weight: 500; }
 .coach-checkins-day-label, .coach-checkins-updated { margin: 8px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .coach-checkins-day-label { color: var(--gold-text); font: 9px var(--mono); text-transform: uppercase; }

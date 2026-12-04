@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { supabase } from '../supabase';
 
 const dailyCheckInSchema = z.object({
+  id: z.string().uuid(),
   athlete_id: z.string().uuid(),
   checkin_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   bodyweight: z.number().min(0.1).max(500).nullable(),
@@ -17,7 +18,8 @@ const dailyCheckInSchema = z.object({
 });
 
 export type DailyCheckIn = z.infer<typeof dailyCheckInSchema>;
-export type DailyCheckInDraft = Omit<DailyCheckIn, 'athlete_id' | 'created_at' | 'updated_at'>;
+export type DailyCheckInDraft = Omit<DailyCheckIn, 'id' | 'athlete_id' | 'created_at' | 'updated_at'> & { id?: string };
+const dailyCheckInInputSchema = dailyCheckInSchema.omit({ created_at: true, updated_at: true }).extend({ id: z.string().uuid().optional() });
 
 function client() {
   if (!supabase) throw new Error('Supabase environment is not configured.');
@@ -30,10 +32,13 @@ export async function listDailyCheckIns(athleteId: string): Promise<DailyCheckIn
   return z.array(dailyCheckInSchema).parse(data ?? []);
 }
 
-export async function saveDailyCheckIn(value: DailyCheckIn): Promise<DailyCheckIn> {
-  const input = dailyCheckInSchema.parse(value);
-  const { data, error } = await client().from('athlete_daily_checkins')
-    .upsert(input, { onConflict: 'athlete_id,checkin_date' }).select('*').single();
+export async function saveDailyCheckIn(value: DailyCheckInDraft & { athlete_id: string }): Promise<DailyCheckIn> {
+  const input = dailyCheckInInputSchema.parse(value);
+  const { id, ...record } = input;
+  const request = client().from('athlete_daily_checkins');
+  const { data, error } = id
+    ? await request.update(record).eq('id', id).eq('athlete_id', input.athlete_id).select('*').single()
+    : await request.insert(record).select('*').single();
   if (error) throw error;
   return dailyCheckInSchema.parse(data);
 }
