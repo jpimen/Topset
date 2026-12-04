@@ -5,6 +5,7 @@ import { listActiveAssignments, assignProgramToAthletes } from '../../lib/progra
 import { listCoachLinks, relationshipErrorMessage, type CoachLink } from '../../lib/coachAthletes';
 import { supabase } from '../../lib/supabase';
 import { CoachPageHeader } from './CoachPageHeader';
+import { ProgramRosterMark } from './ProgramRosterMark';
 import { useCoachId } from './useCoachId';
 
 export function ProgramsPage() {
@@ -113,7 +114,7 @@ export function ProgramsPage() {
   return <main className="coach-page programs-page">
     <CoachPageHeader eyebrow="COACH WORKSPACE / PROGRAMS" title="Programs" description="Build and maintain your training plans." actions={<button className="button button-primary" disabled={busy} onClick={() => void makeProgram()}>+ New program</button>} />
     <section className="coach-panel programs-panel">
-      <div className="list-toolbar"><label className="search-field"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search programs" aria-label="Search programs" /></label><span className="result-count">{filtered.length} {filtered.length === 1 ? 'program' : 'programs'}</span></div>
+      <div className="list-toolbar programs-toolbar"><div className="programs-list-heading"><p className="eyebrow">PROGRAM LIBRARY</p><span className="result-count">{filtered.length} {filtered.length === 1 ? 'program' : 'programs'}</span></div><label className="search-field"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search programs" aria-label="Search programs" /></label></div>
       {error && <div className="inline-state error-state" role="alert">A program action failed. Check your connection and retry.</div>}
       {notice && <div className="inline-state" role="status">{notice}</div>}
       {programs.length === 0 && !error ? <div className="empty-state"><span className="empty-state-mark">+</span><h2>No programs yet</h2><p>Create your first program, then add weeks, days, and exercises in the builder.</p><button className="button button-primary" disabled={busy} onClick={() => void makeProgram()}>Create a program</button></div>
@@ -121,18 +122,16 @@ export function ProgramsPage() {
           : <div className="program-list" role="list">{filtered.map((program) => {
             const programAssignments = assignmentsByProgram.get(program.id) ?? [];
             return <article className="program-list-row" key={program.id} role="listitem">
-              <div className="program-list-icon">P</div>
+              <ProgramRosterMark className="program-list-icon" assignments={programAssignments} photoUrls={photoUrls} />
               <div className="program-list-main">
-                <Link to={`/coach/programs/${program.id}`}>{program.name}</Link>
-                <p>{program.unit.toUpperCase()} · Updated {new Date(program.updated_at).toLocaleDateString()}</p>
-                {programAssignments.length ? <div className="program-assigned-athletes" aria-label={`Athletes assigned to ${program.name}`}>
+                <div className="program-card-heading"><div><Link className="program-card-title" to={`/coach/programs/${program.id}`}>{program.name}</Link><p className="program-card-meta"><span>{program.unit.toUpperCase()}</span><span className="program-meta-divider" aria-hidden="true">/</span><span>Updated {new Date(program.updated_at).toLocaleDateString()}</span></p></div><span className={`program-assignment-count${programAssignments.length ? ' has-assignees' : ''}`}>{programAssignments.length} {programAssignments.length === 1 ? 'athlete' : 'athletes'}</span></div>
+                {programAssignments.length ? <div className="program-assigned-athletes" aria-label={`${programAssignments.length} athletes assigned to ${program.name}`}>
                   {programAssignments.map((assignment) => <div className="program-assigned-athlete" key={assignment.id}>
-                    {photoUrls[assignment.athlete_id] ? <img className="program-athlete-avatar" src={photoUrls[assignment.athlete_id]} alt="" /> : <span className="program-athlete-avatar program-athlete-avatar-fallback" aria-hidden="true">{assignment.athlete?.name.slice(0, 1).toUpperCase() ?? 'A'}</span>}
                     <span><strong>{assignment.athlete?.name ?? 'Athlete'}</strong><small>{[assignment.athlete?.category || 'Athlete', assignment.athlete?.sex ? assignment.athlete.sex[0].toUpperCase() + assignment.athlete.sex.slice(1) : null, assignment.athlete?.weight_class || null].filter(Boolean).join(' · ')}</small></span>
                   </div>)}
-                </div> : <small className="program-no-athletes">No athletes assigned</small>}
+                </div> : <div className="program-roster-empty"><span className="program-roster-empty-mark" aria-hidden="true">+</span><span>No athletes assigned yet</span><span className="program-roster-empty-hint">Assign this program to start a roster</span></div>}
               </div>
-              <div className="program-row-actions"><button className="button button-secondary" disabled={busy} onClick={() => void openAssignment(program)}>Assign</button><Link className="button button-secondary" to={`/coach/programs/${program.id}`}>Open</Link><button className="button button-quiet" disabled={busy} onClick={() => void makeCopy(program.id)}>Duplicate</button><button className="button button-quiet danger-quiet" disabled={busy} onClick={() => void archive(program.id, program.name)}>Archive</button></div>
+              <div className="program-row-actions"><button className="button button-primary" disabled={busy} onClick={() => void openAssignment(program)}>Assign athlete</button><Link className="button button-secondary" to={`/coach/programs/${program.id}`}>Open program</Link><span className="program-action-divider" aria-hidden="true" /><button className="button button-quiet" disabled={busy} onClick={() => void makeCopy(program.id)}>Duplicate</button><button className="button button-quiet danger-quiet" disabled={busy} onClick={() => void archive(program.id, program.name)}>Archive</button></div>
             </article>;
           })}</div>}
     </section>
