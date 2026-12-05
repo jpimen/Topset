@@ -56,8 +56,9 @@ export function AthleteProgramPage() {
     setExporting(true);
     setExportStatus('');
     try {
-      const blob = await createProgramPng(result.program);
-      const file = new File([blob], `${result.program.program.name || 'training-program'}.png`, { type: 'image/png' });
+      const mobile = window.matchMedia('(max-width: 700px)').matches;
+      const blob = await createProgramPng(result.program, mobile);
+      const file = new File([blob], `${result.program.program.name || 'training-program'}-${mobile ? 'phone' : 'desktop'}.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {
         await navigator.share({ files: [file], title: result.program.program.name });
         setExportStatus('Program image ready to save or share.');
@@ -85,7 +86,7 @@ export function AthleteProgramPage() {
       {syncWarning && <p className="inline-state" role="status">{syncWarning}</p>}
       {refreshDeferred && <p className="inline-state" role="status">Program refresh paused while you have unsaved workout entries. Save them to load the latest plan.</p>}
       <p className="athlete-program-refresh-status" aria-live="polite" role={loading ? 'status' : undefined}>{loading ? 'Refreshing program…' : ''}</p>
-      <header className="athlete-page-heading"><div><p className="eyebrow">PROGRAM · {result.assignment.sync_mode === 'live' ? 'LIVE PLAN' : 'SAVED SNAPSHOT'}</p><h1>{result.program.program.name}</h1><p>{result.program.program.description || 'Your coach’s plan, available here to review at any time.'}</p></div><div className="athlete-program-heading-actions"><span className="athlete-readonly-tag">Read only</span><button className="button button-secondary" onClick={exportProgram} disabled={exporting}>{exporting ? 'Preparing image…' : 'Save program image'}</button><button className="button button-secondary" onClick={refresh}>Refresh program</button></div></header>
+      <header className="athlete-page-heading"><div><p className="eyebrow">PROGRAM · {result.assignment.sync_mode === 'live' ? 'LIVE PLAN' : 'SAVED SNAPSHOT'}</p><h1>{result.program.program.name}</h1><p>{result.program.program.description || 'Your coach’s plan, available here to review at any time.'}</p></div><div className="athlete-program-heading-actions"><span className="athlete-readonly-tag">Read only</span><button className="button button-secondary" onClick={exportProgram} disabled={exporting}>{exporting ? 'Preparing image…' : 'Download program'}</button><button className="button button-secondary" onClick={refresh}>Refresh program</button></div></header>
       {exportStatus && <p className="inline-state" role="status">{exportStatus}</p>}
       <AthleteWorkoutSessionsProvider key={`${profile?.id}:${result.assignment.id}`} athleteId={profile!.id} assignmentId={result.assignment.id} verifiedAt={verifiedAt}>
       {result.program.weeks.length === 0 ? <section className="coach-panel empty-state"><h2>Your program is being prepared</h2><p>There are no weeks in this plan yet.</p></section> : <>
