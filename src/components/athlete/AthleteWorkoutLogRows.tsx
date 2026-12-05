@@ -148,22 +148,23 @@ export function AthleteWorkoutLogRows({ athleteId, assignmentId, day, unit, onEd
   }, [dirty, draft, editable, saveChanges]);
 
   return <>
-    {(loadError || historyError) && <tr><td colSpan={7}><div className="athlete-checkin-error" role="alert"><p>{loadError || historyError}</p><button className="button button-secondary" type="button" onClick={() => { setLocalVersion((value) => value + 1); refresh(); }}>Try again</button></div></td></tr>}
-    {loading && sessions === null && <tr><td colSpan={7}><p role="status">Loading workout entries...</p></td></tr>}
+    {(loadError || historyError) && <tr><td colSpan={8}><div className="athlete-checkin-error" role="alert"><p>{loadError || historyError}</p><button className="button button-secondary" type="button" onClick={() => { setLocalVersion((value) => value + 1); refresh(); }}>Try again</button></div></td></tr>}
+    {loading && sessions === null && <tr><td colSpan={8}><p role="status">Loading workout entries...</p></td></tr>}
     {day.exercises.map((exercise) => {
       const exerciseName = athleteExerciseName(exercise);
       if (!exerciseName) return null;
       if (!isLoggablePrescription(exercise)) return <tr key={exercise.id} className="athlete-program-unprescribed-row">
         <th scope="row" className="athlete-program-exercise">{exerciseName}</th>
-        <td colSpan={6}>— <span>Not prescribed</span></td>
+        <td colSpan={7}>— <span>Not prescribed</span></td>
       </tr>;
       const sets = draft?.sets.filter((item) => item.program_exercise_id === exercise.id).sort((a, b) => a.set_number - b.set_number) ?? [];
       return <tr key={exercise.id} className="athlete-program-loggable-row">
         <th scope="row" className="athlete-program-exercise">{exerciseName}</th>
-        <td data-label="Target load" className="athlete-program-prescribed-load">{athleteLoadLabel(exercise, unit)}</td>
+        <td data-label="Set type"><span className={`athlete-program-set-type${exercise.set_type ? ` set-type-${exercise.set_type.toLowerCase().replace(/[^a-z0-9_-]/g, '-')}` : ''}`}>{exercise.set_type ?? '—'}</span></td>
         <td data-label="Sets">{exercise.sets ?? '—'}</td>
         <td data-label="Reps">{exercise.reps || '—'}</td>
         <td data-label="Target RPE">{exercise.rpe ?? '—'}</td>
+        <td data-label="Target load" className="athlete-program-prescribed-load">{athleteLoadLabel(exercise, unit)}</td>
         <td data-label="Coach notes" className="athlete-program-coach-notes">{exercise.notes_coach || '—'}</td>
         <td>
           <details className="athlete-program-set-log">
@@ -188,7 +189,7 @@ export function AthleteWorkoutLogRows({ athleteId, assignmentId, day, unit, onEd
         </td>
       </tr>;
     })}
-    {draft && !loadError && <tr className="athlete-program-log-save-row"><td colSpan={7}>
+    {draft && !loadError && <tr className="athlete-program-log-save-row"><td colSpan={8}>
       <span className="checkin-status" role="status">{saving ? 'Saving changes…' : saveStatus || (pendingSync ? 'Waiting to sync' : 'Changes save automatically after a short pause.')}</span>{saveError && <p className="athlete-program-log-error" role="alert">{saveError}</p>}
     </td></tr>}
   </>;

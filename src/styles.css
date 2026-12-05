@@ -984,7 +984,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .day-header-actions .button { min-height: 30px; padding: 0 9px; font-size: 10px; }
 .day-card-body { overflow-x: auto; }
 .program-grid { min-width: var(--program-grid-min-width, 1050px); padding: 0 12px 12px; }
-.builder-grid-header, .builder-grid-row { display: grid; grid-template-columns: minmax(140px, var(--builder-col-exercise, 180px)) minmax(100px, var(--builder-col-load, 175px)) minmax(50px, var(--builder-col-sets, 60px)) minmax(55px, var(--builder-col-reps, 75px)) minmax(55px, var(--builder-col-rpe, 75px)) minmax(100px, var(--builder-col-coach-notes, 150px)) minmax(85px, var(--builder-col-athlete-load, 100px)) minmax(75px, var(--builder-col-athlete-rpe, 100px)) minmax(90px, var(--builder-col-athlete-notes, 120px)) minmax(85px, var(--builder-col-athlete-total, 100px)) 64px; align-items: stretch; gap: 5px; }
+.builder-grid-header, .builder-grid-row { display: grid; grid-template-columns: minmax(140px, var(--builder-col-exercise, 180px)) minmax(70px, var(--builder-col-set-type, 95px)) minmax(50px, var(--builder-col-sets, 60px)) minmax(55px, var(--builder-col-reps, 75px)) minmax(55px, var(--builder-col-rpe, 75px)) minmax(100px, var(--builder-col-load, 175px)) minmax(100px, var(--builder-col-coach-notes, 150px)) minmax(85px, var(--builder-col-athlete-load, 100px)) minmax(75px, var(--builder-col-athlete-rpe, 100px)) minmax(90px, var(--builder-col-athlete-notes, 120px)) minmax(85px, var(--builder-col-athlete-total, 100px)) 64px; align-items: stretch; gap: 5px; }
 .builder-grid-header { min-height: 37px; align-items: center; color: var(--secondary); font: 700 8px var(--mono); letter-spacing: .55px; text-transform: uppercase; }
 .builder-grid-header > div { position: relative; padding: 0 7px; white-space: nowrap; }
 .builder-grid-row { position: relative; min-height: var(--program-row-height, 48px); padding: 4px 0; border-top: 1px solid var(--border-grid-divider); }
@@ -1048,7 +1048,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .row-actions button { width: 26px; height: 28px; color: var(--secondary); background: transparent; border: 0; border-radius: 5px; font-size: 14px; }
 .row-actions button:hover { color: var(--gold-text); background: var(--white-overlay-0b); }
 .row-actions button:last-child:hover { color: var(--text-danger-hover); }
-.load-validation-hint { grid-column: 2 / 7; color: var(--text-warning); padding: 0 5px 2px; font-size: 9px; }
+.load-validation-hint { grid-column: 6 / 8; color: var(--text-warning); padding: 0 5px 2px; font-size: 9px; }
 .load-validation-hint.hint-preview { color: var(--secondary); }
 .grid-row-wrap { display: grid; grid-template-columns: minmax(0, 1fr); }
 .athlete-grid-tail { display: none; }
