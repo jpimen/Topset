@@ -6,6 +6,7 @@ import { athleteExerciseName, athleteLoadLabel, hasUsableExerciseName, isLoggabl
 import { useAthleteProgram } from './useAthleteProgram';
 import { AthleteWorkoutSessionsProvider } from './AthleteWorkoutSessionsProvider';
 import { normalizeProgramLayout, programLayoutColumns } from '../../lib/programs/layout';
+import { createProgramPng } from '../../lib/athlete/programImage';
 
 const LEGACY_BLOCK_ID = '__legacy_block__';
 
@@ -23,6 +24,8 @@ export function AthleteProgramPage() {
   const { result, loading, error, refresh, refreshDeferred, offline, verifiedAt, warning, syncWarning } = useAthleteProgram(profile?.id, Object.keys(edits).length > 0);
   const [selectedBlockId, setSelectedBlockId] = useState('');
   const [selectedWeek, setSelectedWeek] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState('');
   const displayBlocks = result ? (() => {
     const blocks = result.program.blocks;
     const hasUnmatchedWeek = result.program.weeks.some((week) => !week.block_id || !blocks.some((block) => block.id === week.block_id));
@@ -49,6 +52,32 @@ export function AthleteProgramPage() {
     layout.columns.athlete_load + layout.columns.athlete_rpe + layout.columns.athlete_notes + layout.columns.athlete_total,
   ];
   const tableColumnTotal = tableColumnWeights.reduce((sum, width) => sum + width, 0);
+  const exportProgram = async () => {
+    setExporting(true);
+    setExportStatus('');
+    try {
+      const mobile = window.matchMedia('(max-width: 700px)').matches;
+      const blob = await createProgramPng(result.program, mobile);
+      const file = new File([blob], `${result.program.program.name || 'training-program'}-${mobile ? 'phone' : 'desktop'}.png`, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ files: [file], title: result.program.program.name });
+        setExportStatus('Program image ready to save or share.');
+      } else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file.name;
+        link.click();
+        URL.revokeObjectURL(url);
+        setExportStatus('Program image downloaded.');
+      }
+    } catch (cause) {
+      if (cause instanceof Error && cause.name === 'AbortError') return;
+      setExportStatus(cause instanceof Error ? cause.message : 'Could not export this program.');
+    } finally {
+      setExporting(false);
+    }
+  };
   return (
     <main className="athlete-page">
       {offline && <p className="inline-state" role="status">Offline copy · last verified {new Date(verifiedAt!).toLocaleString()}. Access changes cannot be checked until you reconnect. Copies expire after 24 hours.</p>}
@@ -57,7 +86,8 @@ export function AthleteProgramPage() {
       {syncWarning && <p className="inline-state" role="status">{syncWarning}</p>}
       {refreshDeferred && <p className="inline-state" role="status">Program refresh paused while you have unsaved workout entries. Save them to load the latest plan.</p>}
       <p className="athlete-program-refresh-status" aria-live="polite" role={loading ? 'status' : undefined}>{loading ? 'Refreshing program…' : ''}</p>
-      <header className="athlete-page-heading"><div><p className="eyebrow">PROGRAM · {result.assignment.sync_mode === 'live' ? 'LIVE PLAN' : 'SAVED SNAPSHOT'}</p><h1>{result.program.program.name}</h1><p>{result.program.program.description || 'Your coach’s plan, available here to review at any time.'}</p></div><div className="athlete-program-heading-actions"><span className="athlete-readonly-tag">Read only</span><button className="button button-secondary" onClick={refresh}>Refresh program</button></div></header>
+      <header className="athlete-page-heading"><div><p className="eyebrow">PROGRAM · {result.assignment.sync_mode === 'live' ? 'LIVE PLAN' : 'SAVED SNAPSHOT'}</p><h1>{result.program.program.name}</h1><p>{result.program.program.description || 'Your coach’s plan, available here to review at any time.'}</p></div><div className="athlete-program-heading-actions"><span className="athlete-readonly-tag">Read only</span><button className="button button-secondary" onClick={exportProgram} disabled={exporting}>{exporting ? 'Preparing image…' : 'Download program'}</button><button className="button button-secondary" onClick={refresh}>Refresh program</button></div></header>
+      {exportStatus && <p className="inline-state" role="status">{exportStatus}</p>}
       <AthleteWorkoutSessionsProvider key={`${profile?.id}:${result.assignment.id}`} athleteId={profile!.id} assignmentId={result.assignment.id} verifiedAt={verifiedAt}>
       {result.program.weeks.length === 0 ? <section className="coach-panel empty-state"><h2>Your program is being prepared</h2><p>There are no weeks in this plan yet.</p></section> : <>
         {displayBlocks.length > 0 && <nav className="athlete-block-tabs" aria-label="Program blocks">
