@@ -937,6 +937,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .block-navigation { min-height: 34px; }
 .block-actions { display: flex; flex: none; align-items: center; gap: 8px; }
 .block-actions, .week-actions { gap: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-control); }
+.builder-add-day { min-height: 34px; padding: 0 11px; border-radius: 8px; font-size: 10px; font-weight: 700; }
 .block-actions .builder-action-add { order: -1; }
 .block-tabs { min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; }
 .program-name-tab { min-width: 0; display: inline-flex; flex: none; align-items: center; gap: 3px; }
@@ -1255,9 +1256,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .program-builder-page > .week-navigation .block-name-tab { min-height: 32px; }
   .program-builder-page > .week-navigation .week-name-tab { min-height: 32px; padding-inline: 7px; }
   .program-builder-page > .week-navigation .block-actions,
-  .program-builder-page > .week-navigation .week-actions { width: auto; flex: none; display: flex; gap: 4px; padding: 0; border: 0; background: transparent; }
+  .program-builder-page > .week-navigation .week-actions,
+  .program-builder-page > .week-navigation .builder-add-day { width: auto; flex: none; display: flex; gap: 4px; padding: 0; border: 0; background: transparent; }
   .program-builder-page > .week-navigation .block-actions .button,
-  .program-builder-page > .week-navigation .week-actions .button { width: auto; min-height: 32px; flex: none; padding-inline: 9px; border-radius: 7px; font-size: 9px; }
+  .program-builder-page > .week-navigation .week-actions .button,
+  .program-builder-page > .week-navigation .builder-add-day { width: auto; min-height: 32px; flex: none; padding-inline: 9px; border-radius: 7px; font-size: 9px; }
   .block-navigation .button, .week-actions .button { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border-radius: 9px; font-size: 11px; font-weight: 700; }
   .week-tabs { padding-bottom: 4px; }
   .week-heading { align-items: flex-start; flex-direction: column; gap: 10px; padding: 10px 0; }
