@@ -475,3 +475,9 @@
 - Populate squat, bench, and deadlift 1RM values from the active athlete assignment instead of storing coach-edited values on the program. When several athletes are assigned, let the coach choose which athlete's current maxes to display; convert from the athlete's unit to the program's unit.
 - Render the values as outputs with no editing control. Subscribe to the selected athlete's profile updates and refresh on focus, reconnect, and periodically while visible so max edits sync into an open builder.
 - Keep these values as display references only; they do not calculate or alter prescribed loads.
+
+## 2026-12-06 - Move builder removal into context menus
+
+- Remove the persistent delete buttons for Coach blocks and weeks; expose the matching removal action from a right-click menu on each tab.
+- Keep the existing animated deletion handlers and target the exact tab that opened the menu, preserving selection when an unselected tab is removed.
+- Use a compact fixed-position menu with Escape and outside-click dismissal, without adding a dependency.

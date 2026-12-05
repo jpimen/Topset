@@ -198,16 +198,16 @@ function saveFailureMessage(error: unknown): string {
   return `Save failed: ${message}`;
 }
 
-function ProgramNameTab({ kind, label, value, fallback, selected, entering = false, exiting = false, onSelect, onRename }: {
+function ProgramNameTab({ kind, label, value, fallback, selected, entering = false, exiting = false, onSelect, onRename, onContextMenu }: {
   kind: 'block' | 'week'; label: string; value: string; fallback: string; selected: boolean;
   entering?: boolean; exiting?: boolean;
-  onSelect: () => void; onRename: (name: string) => void;
+  onSelect: () => void; onRename: (name: string) => void; onContextMenu: (event: React.MouseEvent) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   useEffect(() => { if (!editing) setDraft(value); }, [editing, value]);
   const commit = () => { const name = draft.trim() || fallback; onRename(name); setDraft(name); setEditing(false); };
-  return <span className={`program-name-tab ${kind}-name-tab${selected ? ' selected' : ''}${entering ? ' is-entering' : ''}${exiting ? ' is-exiting' : ''}`}>
+  return <span className={`program-name-tab ${kind}-name-tab${selected ? ' selected' : ''}${entering ? ' is-entering' : ''}${exiting ? ' is-exiting' : ''}`} onContextMenu={onContextMenu}>
     {editing
       ? <input autoFocus aria-label={`Rename ${label}`} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => {
         if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
@@ -364,6 +364,7 @@ export function ProgramBuilderPage() {
   const saveInFlight = useRef<Promise<string> | null>(null);
   const failedAutoSaveDocument = useRef<ProgramDocument | null>(null);
   const [selectedWeek, setSelectedWeek] = useState('');
+  const [contextMenu, setContextMenu] = useState<{ kind: 'block' | 'week'; id: string; x: number; y: number } | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [enteringBlockId, setEnteringBlockId] = useState<string | null>(null);
   const [enteringWeekId, setEnteringWeekId] = useState<string | null>(null);
@@ -565,9 +566,9 @@ export function ProgramBuilderPage() {
   };
   const addWeek = () => { pendingSelectLastWeek.current = true; dispatch({ type: 'add-week', blockId: selectedBlockId }); };
   const addBlock = () => { pendingSelectLastBlock.current = true; dispatch({ type: 'add-block' }); };
-  const removeBlock = () => {
-    if (!selectedBlock || deleteTimer.current !== null) return;
-    const blockId = selectedBlock.id;
+  const removeBlock = (targetBlockId = selectedBlock?.id) => {
+    if (!targetBlockId || deleteTimer.current !== null) return;
+    const blockId = targetBlockId;
     const weekIds = document.weeks.filter((week) => week.block_id === blockId).map((week) => week.id);
     setExitingBlockId(blockId);
     setExitingWeekIds(new Set(weekIds));
@@ -576,11 +577,13 @@ export function ProgramBuilderPage() {
       setExitingBlockId(null);
       setExitingWeekIds(new Set());
       setExitingWeekContent(false);
-      const nextBlock = blocks.find((block) => block.id !== blockId);
+      const nextBlock = selectedBlockId === blockId ? blocks.find((block) => block.id !== blockId) : selectedBlock;
       const nextWeekId = document.weeks.find((week) => week.block_id === nextBlock?.id)?.id ?? '';
-      setSelectedBlockId(nextBlock?.id ?? null);
-      setSelectedWeek(nextWeekId);
-      setEnteringWeekId(nextWeekId || null);
+      if (selectedBlockId === blockId) {
+        setSelectedBlockId(nextBlock?.id ?? null);
+        setSelectedWeek(nextWeekId);
+        setEnteringWeekId(nextWeekId || null);
+      }
       dispatch({ type: 'delete-block', blockId });
       deleteTimer.current = null;
     }, 220);
@@ -594,12 +597,22 @@ export function ProgramBuilderPage() {
       setExitingWeekContent(false);
       const weekIndex = visibleWeeks.findIndex((week) => week.id === weekId);
       const nextWeek = visibleWeeks[weekIndex + 1] ?? visibleWeeks[weekIndex - 1];
-      setSelectedWeek(nextWeek?.id ?? '');
-      setEnteringWeekId(nextWeek?.id ?? null);
+      if (selectedWeek === weekId) {
+        setSelectedWeek(nextWeek?.id ?? '');
+        setEnteringWeekId(nextWeek?.id ?? null);
+      }
       dispatch({ type: 'delete-week', weekId });
       deleteTimer.current = null;
     }, 220);
   };
+  useEffect(() => {
+    if (!contextMenu) return;
+    const close = () => setContextMenu(null);
+    const keydown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
+    window.addEventListener('click', close);
+    window.addEventListener('keydown', keydown);
+    return () => { window.removeEventListener('click', close); window.removeEventListener('keydown', keydown); };
+  }, [contextMenu]);
   useEffect(() => () => {
     if (deleteTimer.current !== null) window.clearTimeout(deleteTimer.current);
   }, []);
@@ -660,7 +673,8 @@ export function ProgramBuilderPage() {
     </header>
     {status === 'conflict' && <div role="alert" className="inline-state error-state">This program changed in another session. Reload the latest version before editing again.</div>}
     {status === 'error' && <div role="alert" className="inline-state error-state">Your edits are still here, but could not be saved. {saveError} Autosave will retry after your next edit or when you reconnect.</div>}
-    <section className={`week-navigation${isDeletingSection ? ' is-deleting' : ''}`}><div className="block-navigation"><div className="block-tabs" role="group" aria-label="Program blocks">{blocks.map((block, index) => <ProgramNameTab key={block.id} kind="block" label={`block ${index + 1}`} value={block.name} fallback="Block" selected={selectedBlockId === block.id} entering={enteringBlockId === block.id} exiting={exitingBlockId === block.id} onSelect={() => { setSelectedBlockId(block.id); const weekId = document.weeks.find((week) => week.block_id === block.id)?.id ?? ''; setSelectedWeek(weekId); setEnteringWeekId(weekId || null); }} onRename={(name) => dispatch({ type: 'rename-block', blockId: block.id, name })} />)}</div><div className="block-actions">{selectedBlock && <button className="button button-quiet danger-quiet builder-action-delete" type="button" onClick={removeBlock}>Remove block</button>}<button className="button button-secondary builder-action-add" onClick={addBlock}>＋ Add block</button></div></div><div className="week-navigation-row"><div className="week-tabs" role="group" aria-label="Program weeks">{visibleWeeks.map((week) => <ProgramNameTab key={week.id} kind="week" label={week.name || 'Week'} value={week.name} fallback="Week" selected={activeWeek?.id === week.id} entering={enteringWeekId === week.id} exiting={exitingWeekIds.has(week.id)} onSelect={() => { setSelectedWeek(week.id); setEnteringWeekId(week.id); }} onRename={(name) => dispatch({ type: 'rename-week', weekId: week.id, name })} />)}</div><div className="week-actions"><button className="button button-secondary builder-action-add" onClick={addWeek}>＋ Add week</button>{activeWeek && <button className="button button-quiet danger-quiet builder-action-delete" onClick={() => removeWeek(activeWeek.id)}>Delete week</button>}</div></div></section>
+    <section className={`week-navigation${isDeletingSection ? ' is-deleting' : ''}`}><div className="block-navigation"><div className="block-tabs" role="group" aria-label="Program blocks">{blocks.map((block, index) => <ProgramNameTab key={block.id} kind="block" label={`block ${index + 1}`} value={block.name} fallback="Block" selected={selectedBlockId === block.id} entering={enteringBlockId === block.id} exiting={exitingBlockId === block.id} onSelect={() => { setSelectedBlockId(block.id); const weekId = document.weeks.find((week) => week.block_id === block.id)?.id ?? ''; setSelectedWeek(weekId); setEnteringWeekId(weekId || null); }} onRename={(name) => dispatch({ type: 'rename-block', blockId: block.id, name })} onContextMenu={(event) => { event.preventDefault(); setContextMenu({ kind: 'block', id: block.id, x: event.clientX, y: event.clientY }); }} />)}</div><div className="block-actions"><button className="button button-secondary builder-action-add" onClick={addBlock}>＋ Add block</button></div></div><div className="week-navigation-row"><div className="week-tabs" role="group" aria-label="Program weeks">{visibleWeeks.map((week) => <ProgramNameTab key={week.id} kind="week" label={week.name || 'Week'} value={week.name} fallback="Week" selected={activeWeek?.id === week.id} entering={enteringWeekId === week.id} exiting={exitingWeekIds.has(week.id)} onSelect={() => { setSelectedWeek(week.id); setEnteringWeekId(week.id); }} onRename={(name) => dispatch({ type: 'rename-week', weekId: week.id, name })} onContextMenu={(event) => { event.preventDefault(); setContextMenu({ kind: 'week', id: week.id, x: event.clientX, y: event.clientY }); }} />)}</div><div className="week-actions"><button className="button button-secondary builder-action-add" onClick={addWeek}>＋ Add week</button></div></div></section>
+    {contextMenu && <div className="builder-context-menu" role="menu" style={{ left: contextMenu.x, top: contextMenu.y }} onClick={(event) => event.stopPropagation()}><button type="button" role="menuitem" onClick={() => { if (contextMenu.kind === 'block') removeBlock(contextMenu.id); else removeWeek(contextMenu.id); setContextMenu(null); }}>{contextMenu.kind === 'block' ? 'Remove block' : 'Remove week'}</button></div>}
     {!activeWeek ? <section className="coach-panel empty-state"><span className="empty-state-mark">＋</span><h2>Add a week to get started</h2><button className="button button-primary" onClick={addWeek}>Add week</button></section> : <div className={`week-content${enteringWeekId === activeWeek.id ? ' is-entering' : ''}${exitingWeekContent ? ' is-exiting' : ''}`}><div className="week-heading"><div><p className="eyebrow">TRAINING CYCLE / WEEK</p><h2 className="week-title">{activeWeek.name || 'Week'}</h2></div><button className="button button-primary" onClick={() => dispatch({ type: 'add-day', weekId: activeWeek.id })}>＋ Add day</button></div>
       {activeWeek.days.length ? <CoachWorkoutCheckInsProvider preferredProgramId={programId}><div className="day-stack">{activeWeek.days.map((day) => <DayCard key={day.id} week={activeWeek} day={day} exercises={exercises} document={document} dispatch={dispatch} setTypeOptions={setTypeOptions} onManageSetTypes={() => setManageSetTypes(true)} onCreateExercise={addCustomInline} layout={layout} layoutEditing={layoutEditing} onToggleLayoutEditing={() => { if (layoutEditing) setLayoutPreview(null); setLayoutEditing((current) => !current); }} onLayoutPreview={setLayoutPreview} onLayoutCommit={(nextLayout) => { setLayoutPreview(null); dispatch({ type: 'set-layout', layout: nextLayout }); }} onLayoutCancel={() => setLayoutPreview(null)} />)}</div><WeekLiftTotals week={activeWeek} exercises={exercises} unit={document.program.unit} /></CoachWorkoutCheckInsProvider> : <section className="coach-panel empty-state"><span className="empty-state-mark">＋</span><h2>No training days in this week</h2><p>Add a day to begin the spreadsheet.</p><button className="button button-primary" onClick={() => dispatch({ type: 'add-day', weekId: activeWeek.id })}>Add first day</button></section>}
     </div>}

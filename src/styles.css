@@ -949,6 +949,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .program-name-tab-select, .program-name-tab-edit { min-height: 26px; padding: 0 3px; color: inherit; background: transparent; border: 0; font: inherit; white-space: nowrap; }
 .program-name-tab-edit { width: 22px; color: var(--secondary); font-size: 12px; }
 .program-name-tab-edit:hover { color: var(--gold-text); }
+.builder-context-menu { position: fixed; z-index: 1000; min-width: 140px; padding: 4px; background: var(--raised); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 28px rgb(0 0 0 / 32%); }
+.builder-context-menu button { width: 100%; min-height: 34px; padding: 0 10px; color: var(--text-danger); background: transparent; border: 0; border-radius: 5px; text-align: left; font: inherit; cursor: pointer; }
+.builder-context-menu button:hover, .builder-context-menu button:focus-visible { background: var(--surface-error); outline: none; }
 .program-name-tab input { width: 112px; min-height: 26px; padding: 0 5px; color: var(--text); background: var(--surface-control); border: 1px solid var(--border-input); border-radius: 4px; font: inherit; }
 .week-tabs { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
 .block-tabs > button { min-height: 32px; padding: 0 12px; color: var(--secondary); background: var(--surface-control); border: 1px solid var(--border); border-radius: 7px; font: 10px var(--mono); white-space: nowrap; }
