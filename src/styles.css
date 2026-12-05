@@ -934,12 +934,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .program-builder-page > .week-navigation { position: sticky; bottom: 0; z-index: 20; margin: 16px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 22%); }
 .week-navigation.is-deleting { pointer-events: none; }
 .block-navigation, .week-navigation-row { min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.block-navigation { min-height: 34px; }
-.block-actions { display: flex; flex: none; align-items: center; gap: 8px; }
-.block-actions, .week-actions { gap: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-control); }
+.block-navigation { min-height: 34px; justify-content: flex-start; }
+.block-actions { display: flex; flex: none; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; }
+.week-actions { gap: 6px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-control); }
 .builder-add-day { min-height: 34px; padding: 0 11px; border-radius: 8px; font-size: 10px; font-weight: 700; }
 .block-actions .builder-action-add { order: -1; }
-.block-tabs { min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+.block-tabs { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 6px; overflow-x: auto; }
 .program-name-tab { min-width: 0; display: inline-flex; flex: none; align-items: center; gap: 3px; }
 .program-name-tab.is-entering { animation: builder-tab-enter .42s cubic-bezier(.22, 1, .36, 1) both; }
 .program-name-tab.is-exiting { animation: builder-tab-exit .2s cubic-bezier(.4, 0, 1, 1) both; pointer-events: none; }
@@ -1251,7 +1251,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .program-builder-page > .week-navigation { gap: 4px; padding: 6px 8px; border-radius: 8px; }
   .program-builder-page > .week-navigation .block-navigation,
   .program-builder-page > .week-navigation .week-navigation-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
-  .program-builder-page > .week-navigation .block-tabs,
+  .program-builder-page > .week-navigation .block-tabs { width: auto; min-width: 0; flex: 1 1 auto; }
   .program-builder-page > .week-navigation .week-tabs { width: auto; min-width: 0; flex: 0 1 auto; }
   .program-builder-page > .week-navigation .block-name-tab { min-height: 32px; }
   .program-builder-page > .week-navigation .week-name-tab { min-height: 32px; padding-inline: 7px; }
