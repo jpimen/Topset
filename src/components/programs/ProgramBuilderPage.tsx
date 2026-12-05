@@ -261,7 +261,10 @@ function ProgramRow({ row, rowIndex, dayId, exercises, programUnit, setTypeOptio
   const rpeSummary = loggedRpes.length ? loggedRpes.join(' / ') : '—';
   const notesSummary = loggedNotes.join(' · ') || '—';
   const repsPerSet = parseReps(row.reps);
-  const totalLifted = loggedSets.reduce((sum, set) => sum + (set.load_lifted ?? 0) * (repsPerSet.valid ? repsPerSet.min ?? 0 : 0), 0);
+  const repsForTotal = repsPerSet.valid ? repsPerSet.min ?? 0 : 0;
+  const totalLifted = loggedLoads.length === 1 && row.sets !== null
+    ? loggedLoads[0] * repsForTotal * row.sets
+    : loggedLoads.reduce((sum, load) => sum + load * repsForTotal, 0);
   const commitReps = (value: string) => { const parsed = parseReps(value); onPatch({ reps: value, reps_min: parsed.valid ? parsed.min : null, reps_max: parsed.valid ? parsed.max : null }); };
   const commitLoad = (value: string) => {
     const result = validateLoad(value, editableLoadMode, programUnit, row.reps, row.rpe);
