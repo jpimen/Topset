@@ -930,7 +930,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .save-error, .save-conflict { color: var(--text-save-error); }
 .builder-unit { min-width: 0; }
 .builder-unit span { min-width: 34px; height: 27px; }
-.week-navigation { margin: 14px 0 20px; padding-bottom: 10px; display: grid; gap: 7px; border-bottom: 1px solid var(--border); }
+.week-navigation { margin: 14px 0 20px; padding: 10px 12px; display: grid; gap: 7px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); }
+.program-builder-page > .week-navigation { position: sticky; bottom: 0; z-index: 20; margin: 16px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / 22%); }
 .week-navigation.is-deleting { pointer-events: none; }
 .block-navigation, .week-navigation-row { min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .block-navigation { min-height: 34px; }
@@ -1089,6 +1090,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .builder-program-name { min-width: 0; }
   .builder-topbar-maxes { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
   .builder-top-actions { width: 100%; flex-wrap: wrap; align-items: center; }
+  .program-builder-page > .week-navigation { position: static; margin: 14px 0 20px; box-shadow: none; }
   .week-navigation { align-items: stretch; }
   .block-navigation, .week-navigation-row { flex-wrap: wrap; justify-content: flex-start; }
   .block-tabs { width: 100%; max-width: 100%; }

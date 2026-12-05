@@ -481,3 +481,8 @@
 - Remove the persistent delete buttons for Coach blocks and weeks; expose the matching removal action from a right-click menu on each tab.
 - Keep the existing animated deletion handlers and target the exact tab that opened the menu, preserving selection when an unselected tab is removed.
 - Use a compact fixed-position menu with Escape and outside-click dismissal, without adding a dependency.
+
+## 2026-12-06 - Dock program navigation at the builder bottom
+
+- Place block and week navigation after the active week's content, then keep it sticky at the bottom on desktop so navigation stays available while scrolling long programs.
+- Restore normal document flow at tablet and mobile widths to preserve the existing responsive layout.
