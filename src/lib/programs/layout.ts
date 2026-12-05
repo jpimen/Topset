@@ -2,10 +2,11 @@ import { z } from 'zod';
 
 export const programLayoutColumns = [
   { id: 'exercise', label: 'Exercise', width: 180, minWidth: 140, maxWidth: 360 },
-  { id: 'load', label: 'Load', width: 175, minWidth: 100, maxWidth: 340 },
+  { id: 'set_type', label: 'Set type', width: 95, minWidth: 70, maxWidth: 220 },
   { id: 'sets', label: 'Sets', width: 60, minWidth: 50, maxWidth: 140 },
   { id: 'reps', label: 'Reps', width: 75, minWidth: 55, maxWidth: 160 },
   { id: 'rpe', label: 'RPE', width: 75, minWidth: 55, maxWidth: 160 },
+  { id: 'load', label: 'Load', width: 175, minWidth: 100, maxWidth: 340 },
   { id: 'coach_notes', label: 'Coach notes', width: 150, minWidth: 100, maxWidth: 380 },
   { id: 'athlete_load', label: 'Load lifted', width: 100, minWidth: 85, maxWidth: 300 },
   { id: 'athlete_rpe', label: 'RPE lifted', width: 100, minWidth: 75, maxWidth: 260 },
