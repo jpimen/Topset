@@ -1090,7 +1090,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .builder-program-name { min-width: 0; }
   .builder-topbar-maxes { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
   .builder-top-actions { width: 100%; flex-wrap: wrap; align-items: center; }
-  .program-builder-page > .week-navigation { position: static; margin: 14px 0 20px; box-shadow: none; }
+  .program-builder-page { display: flex; flex-direction: column; }
+  .program-builder-page > .week-navigation { position: sticky; top: 62px; order: 3; margin: 14px 0 20px; box-shadow: 0 8px 24px rgb(0 0 0 / 22%); }
+  .program-builder-page > .week-content, .program-builder-page > .coach-panel.empty-state { order: 4; }
+  .program-builder-page > .builder-footer { order: 5; }
   .week-navigation { align-items: stretch; }
   .block-navigation, .week-navigation-row { flex-wrap: wrap; justify-content: flex-start; }
   .block-tabs { width: 100%; max-width: 100%; }
@@ -1227,6 +1230,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .exercise-cards { grid-template-columns: minmax(0, 1fr); }
 
   .program-builder-page { padding-top: 16px; }
+  .program-builder-page > .week-navigation { top: 121px; }
   .builder-breadcrumb { flex-wrap: wrap; }
   .builder-topbar { padding: 13px; gap: 12px; }
   .builder-top-actions { gap: 6px; }

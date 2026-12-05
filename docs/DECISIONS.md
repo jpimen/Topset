@@ -486,3 +486,7 @@
 
 - Place block and week navigation after the active week's content, then keep it sticky at the bottom on desktop so navigation stays available while scrolling long programs.
 - Restore normal document flow at tablet and mobile widths to preserve the existing responsive layout.
+
+## 2026-12-06 - Pin builder navigation at the top on mobile
+
+- Keep the desktop navigation docked at the bottom, but order it before the active week content on tablet and mobile and pin it below the workspace header and mobile coach navigation while scrolling.
