@@ -15,6 +15,7 @@ export function getWorkspaceNavigation(role: WorkspaceRole): WorkspaceNavigation
       { label: 'Exercises', to: '/coach/exercises' },
       { label: 'Calculators', to: '/coach/calculators' },
       { label: 'IPF Rulebook', to: '/coach/rulebook' },
+      { label: 'Records', to: '/coach/records' },
       { label: 'Profile', to: '/coach/profile' },
       { label: 'Settings', to: '/coach/settings' },
     ]
@@ -24,6 +25,7 @@ export function getWorkspaceNavigation(role: WorkspaceRole): WorkspaceNavigation
       { label: 'Daily Check-In', to: '/athlete/daily-check-in' },
       { label: 'Calculators', to: '/athlete/calculators' },
       { label: 'IPF Rulebook', to: '/athlete/rulebook' },
+      { label: 'Records', to: '/athlete/records' },
       { label: 'Profile', to: '/athlete/profile' },
       { label: 'Settings', to: '/athlete/settings' },
     ];

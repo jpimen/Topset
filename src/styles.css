@@ -368,24 +368,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .rulebook-notice { padding: 16px 18px; border: 1px solid var(--border-accent); border-left: 3px solid var(--gold); border-radius: 11px; background: var(--surface-card-soft); }
 .rulebook-notice strong { color: var(--gold-text); font-size: 12px; }
 .rulebook-notice p { margin: 6px 0 0; color: var(--secondary); font-size: 12px; line-height: 1.65; }
-.rulebook-records { margin-top: 25px; padding: 19px; border: 1px solid var(--border-card); border-radius: 13px; background: var(--surface-card-soft); }
-.rulebook-records-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-.rulebook-records-heading h2 { margin: 5px 0 0; color: var(--text); font: 700 clamp(20px, 3vw, 27px)/1.2 var(--display); }
-.rulebook-records-heading p:last-child { max-width: 700px; margin: 7px 0 0; color: var(--secondary); font-size: 11px; line-height: 1.6; }
-.rulebook-records-heading .button { flex: none; }
-.rulebook-record-tabs { display: flex; gap: 7px; margin: 16px 0; padding: 2px 1px 9px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: var(--scrollbar-thumb) var(--card); }
-.rulebook-record-tabs button { min-height: 36px; padding: 0 12px; flex: none; border: 1px solid var(--border); border-radius: 999px; color: var(--secondary); background: var(--card); font-size: 10px; font-weight: 700; }
-.rulebook-record-tabs button[aria-pressed="true"] { color: var(--gold-text); border-color: var(--border-accent); background: var(--surface-gold-muted); }
-.rulebook-record-tabs button:focus-visible, .rulebook-records a:focus-visible, .rulebook-records button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
-.rulebook-record-source { overflow: hidden; border: 1px solid var(--border-card); border-radius: 11px; background: var(--card); }
-.rulebook-record-source-heading { padding: 15px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.rulebook-record-source-heading h3 { margin: 0; color: var(--text); font: 700 16px/1.35 var(--display); }
-.rulebook-record-source-heading p { max-width: 760px; margin: 6px 0 0; color: var(--secondary); font-size: 11px; line-height: 1.55; }
-.rulebook-record-source-heading .rulebook-record-update { color: var(--muted); font: 10px/1.5 var(--mono); }
-.rulebook-record-source-heading > a { flex: none; color: var(--gold-text); font-size: 11px; font-weight: 700; text-decoration: none; }
-.rulebook-record-frame { display: block; width: 100%; height: min(78vh, 780px); min-height: 480px; border: 0; border-top: 1px solid var(--border-divider); background: var(--card); }
-.rulebook-record-disclaimer { margin: 12px 0 0; color: var(--secondary); font-size: 10px; line-height: 1.7; }
-.rulebook-record-disclaimer a { color: var(--gold-text); }
 .rulebook-browser { margin-top: 34px; }
 .rulebook-browser-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
 .rulebook-browser-heading h2, .rulebook-sources h2 { margin: 5px 0 0; color: var(--text); font: 700 clamp(20px, 3vw, 27px)/1.2 var(--display); }
@@ -413,6 +395,50 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .rulebook-sources ul { display: grid; gap: 7px; padding-left: 19px; }
 .rulebook-sources a { color: var(--gold-text); }
 .rulebook-sources .rulebook-appendix-note { margin-bottom: 0; color: var(--muted); }
+.philippine-records-page { width: min(100%, 1200px); margin: 0 auto; padding: 38px clamp(20px, 4vw, 54px) 64px; }
+.philippine-records-panel { padding: 19px; border: 1px solid var(--border-card); border-radius: 13px; background: var(--surface-card-soft); }
+.philippine-records-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.philippine-records-heading h1 { margin: 5px 0 0; color: var(--text); font: 700 clamp(28px, 4vw, 38px)/1.2 var(--display); letter-spacing: -1.3px; }
+.philippine-records-heading p:last-child { max-width: 700px; margin: 7px 0 0; color: var(--secondary); font-size: 11px; line-height: 1.6; }
+.philippine-records-heading .button { flex: none; }
+.philippine-record-tabs { display: flex; gap: 7px; margin: 16px 0; padding: 2px 1px 9px; overflow-x: auto; overscroll-behavior-x: contain; }
+.philippine-record-tabs button { min-height: 36px; padding: 0 12px; flex: none; border: 1px solid var(--border); border-radius: 999px; color: var(--secondary); background: var(--card); font-size: 10px; font-weight: 700; }
+.philippine-record-tabs button[aria-pressed="true"] { color: var(--gold-text); border-color: var(--border-accent); background: var(--surface-gold-muted); }
+.philippine-record-tabs button:focus-visible, .philippine-records-page a:focus-visible, .philippine-records-page button:focus-visible, .philippine-records-page input:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.philippine-record-source { overflow: hidden; border: 1px solid var(--border-card); border-radius: 11px; background: var(--card); }
+.philippine-record-source-heading { padding: 15px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.philippine-record-source-heading h2 { margin: 0; color: var(--text); font: 700 16px/1.35 var(--display); }
+.philippine-record-source-heading p { max-width: 760px; margin: 6px 0 0; color: var(--secondary); font-size: 11px; line-height: 1.55; }
+.philippine-record-source-heading .philippine-record-update { color: var(--muted); font: 10px/1.5 var(--mono); }
+.philippine-record-source-heading > a { flex: none; color: var(--gold-text); font-size: 11px; font-weight: 700; text-decoration: none; }
+.philippine-record-controls { display: grid; gap: 9px; padding: 0 16px 12px; border-bottom: 1px solid var(--border-divider); }
+.philippine-record-division-tabs, .philippine-record-gender-tabs, .philippine-record-lift-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.philippine-record-division-tabs button, .philippine-record-gender-tabs button, .philippine-record-lift-tabs button { min-height: 32px; padding: 0 11px; flex: none; border: 1px solid var(--border); border-radius: 999px; color: var(--secondary); background: var(--card); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.philippine-record-division-tabs button[aria-pressed="true"], .philippine-record-gender-tabs button[aria-pressed="true"], .philippine-record-lift-tabs button[aria-pressed="true"] { color: var(--gold-text); border-color: var(--border-accent); background: var(--surface-gold-muted); }
+.philippine-record-gender-tabs { padding-top: 8px; border-top: 1px solid var(--border-divider); }
+.philippine-record-table-heading { min-height: 69px; padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.philippine-record-table-heading h3 { margin: 0; color: var(--text); font: 700 14px/1.35 var(--display); }
+.philippine-record-table-heading p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+.philippine-record-search { display: flex; align-items: center; gap: 8px; }
+.philippine-record-search span { color: var(--muted); font-size: 10px; }
+.philippine-record-search input { width: min(260px, 42vw); min-height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--text); background: var(--raised); font-size: 11px; }
+.philippine-record-lift-tabs { padding: 0 16px 10px; }
+.philippine-record-lift-tabs button { min-height: 29px; font-size: 9px; }
+.philippine-record-table-scroll { max-height: min(75vh, 760px); overflow: auto; border-top: 1px solid var(--border-divider); }
+.philippine-record-table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 11px; }
+.philippine-record-table th { position: sticky; top: 0; z-index: 1; padding: 10px 12px; color: var(--secondary); border-bottom: 1px solid var(--border-divider); background: var(--raised); font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.philippine-record-table td { padding: 9px 12px; color: var(--secondary); border-bottom: 1px solid var(--border-divider); vertical-align: middle; }
+.philippine-record-table tbody tr:nth-child(even) { background: var(--surface-card-soft); }
+.philippine-record-table tbody tr:hover { background: var(--surface-gold-muted); }
+.philippine-record-lift-tag { color: var(--text); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.philippine-record-weight, .philippine-record-table td:nth-child(2), .philippine-record-table td:nth-child(6), .philippine-record-table td:nth-child(7) { font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+.philippine-record-table .philippine-record-weight { color: var(--gold-text); font-weight: 700; }
+.philippine-record-holder { color: var(--text) !important; font-weight: 700; white-space: nowrap; }
+.philippine-record-state { margin: 0; padding: 44px 18px; color: var(--secondary); border-top: 1px solid var(--border-divider); text-align: center; font-size: 12px; }
+.philippine-record-error { color: var(--text-error); }
+.philippine-records-note { margin: 12px 0 0; color: var(--secondary); font-size: 10px; line-height: 1.7; }
+.philippine-records-note a { color: var(--gold-text); }
+@media (max-width: 600px) { .philippine-records-panel { padding: 15px; } .philippine-records-heading, .philippine-record-source-heading, .philippine-record-table-heading { align-items: stretch; flex-direction: column; } .philippine-record-controls { padding-inline: 12px; } .philippine-record-table-heading { gap: 9px; } .philippine-record-search { width: 100%; } .philippine-record-search input { width: 100%; } .philippine-record-table-scroll { max-height: 68vh; } }
 @media (max-width: 800px) { .workspace-body { grid-template-columns: 180px minmax(0, 1fr); } .workspace-header { padding: 0 20px; } }
 
 /* Athlete workspace: focused workout cards with persistent mobile tabs. */
@@ -1173,10 +1199,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .rulebook-page { padding: 25px 15px 42px; }
   .rulebook-browser-heading { align-items: stretch; flex-direction: column; }
   .rulebook-search { width: 100%; }
-  .rulebook-records { padding: 14px; }
-  .rulebook-records-heading, .rulebook-record-source-heading { flex-direction: column; }
-  .rulebook-record-source-heading > a { align-self: flex-start; }
-  .rulebook-record-frame { height: 68vh; min-height: 420px; }
   .rulebook-chapter { padding: 15px; }
   .rulebook-entry-heading { align-items: flex-start; }
   .workspace-athlete .theme-toggle button { min-height: 44px; }
@@ -1393,7 +1415,7 @@ h1, h2, h3, h4 { color: var(--text); line-height: 1.2; }
 .workspace-content > .calculators-page { width: min(100%, 1480px); }
 
 .coach-panel, .calc-card, .metrics-panel, .recent-programs,
-.athlete-program-day, .athlete-checkin-panel, .rulebook-records,
+.athlete-program-day, .athlete-checkin-panel,
 .rulebook-chapter, .rulebook-sources, .builder-topbar, .day-card,
 .programs-panel, .library-panel, .roster-panel, .invite-panel,
 .coach-profile-card, .coach-profile-details, .athlete-profile-card,
@@ -1503,7 +1525,7 @@ h1, h2, h3, h4 { color: var(--text); line-height: 1.2; }
 .calc-card { padding: clamp(17px, 2vw, 24px); }
 .calc-card h2 { font-size: 19px; }
 .calc-organizer-panel { border-color: var(--border-card); border-radius: var(--radius-panel); box-shadow: none; }
-.rulebook-record-source, .rulebook-records, .rulebook-chapter, .rulebook-sources { border-color: var(--border-card); }
+.rulebook-chapter, .rulebook-sources { border-color: var(--border-card); }
 .rulebook-chapter { box-shadow: none; }
 .rulebook-heading h1 { letter-spacing: -1.25px; }
 
