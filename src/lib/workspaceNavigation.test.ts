@@ -7,12 +7,17 @@ describe('workspace navigation', () => {
     expect(getWorkspaceNavigation('athlete')).toContainEqual({ label: 'IPF Rulebook', to: '/athlete/rulebook' });
   });
 
+  it('shows the Philippine Records link in both workspaces with role-scoped routes', () => {
+    expect(getWorkspaceNavigation('coach')).toContainEqual({ label: 'Records', to: '/coach/records' });
+    expect(getWorkspaceNavigation('athlete')).toContainEqual({ label: 'Records', to: '/athlete/records' });
+  });
+
   it('preserves the existing role destinations', () => {
     expect(getWorkspaceNavigation('coach').map(({ label }) => label)).toEqual([
-      'Dashboard', 'Programs', 'Daily Check-In', 'Athletes', 'Exercises', 'Calculators', 'IPF Rulebook', 'Profile', 'Settings',
+      'Dashboard', 'Programs', 'Daily Check-In', 'Athletes', 'Exercises', 'Calculators', 'IPF Rulebook', 'Records', 'Profile', 'Settings',
     ]);
     expect(getWorkspaceNavigation('athlete').map(({ label }) => label)).toEqual([
-      'Program', 'Train', 'Daily Check-In', 'Calculators', 'IPF Rulebook', 'Profile', 'Settings',
+      'Program', 'Train', 'Daily Check-In', 'Calculators', 'IPF Rulebook', 'Records', 'Profile', 'Settings',
     ]);
   });
 });

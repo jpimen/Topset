@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   IPF_CHANGES_URL,
   IPF_RULEBOOK_PDF_URL,
@@ -7,24 +8,6 @@ import {
 } from '../lib/ipfRulebook';
 
 const RECORD_SOURCES = [
-  {
-    id: 'philippines-classic',
-    label: 'National · Classic / Raw',
-    title: 'Philippine Classic / Raw National Records',
-    description: 'Live spreadsheet from the Philippine national powerlifting association. It includes squat, bench press, deadlift and total records.',
-    sourceUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS4JeBSzpYmQs_0DbwAl4_GxRuaJH5PtFIJfi0495yLij-KrwDQ8T7rI1Ioiuh2_NMniiAF9oCuvn-Q/pubhtml',
-    embedUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS4JeBSzpYmQs_0DbwAl4_GxRuaJH5PtFIJfi0495yLij-KrwDQ8T7rI1Ioiuh2_NMniiAF9oCuvn-Q/pubhtml?widget=true&headers=false',
-    sourceUpdatedAt: 'The federation index does not show a last-updated date.',
-  },
-  {
-    id: 'philippines-equipped',
-    label: 'National · Equipped',
-    title: 'Philippine Equipped National Records',
-    description: 'Live spreadsheet from the Philippine national powerlifting association. It includes squat, bench press, deadlift and total records.',
-    sourceUrl: 'https://docs.google.com/spreadsheets/d/1KSAvpXKVJYWfPfSJCo8X3cgj1GHrYFLEtWSTTftGC6w/edit',
-    embedUrl: 'https://docs.google.com/spreadsheets/d/1KSAvpXKVJYWfPfSJCo8X3cgj1GHrYFLEtWSTTftGC6w/preview',
-    sourceUpdatedAt: 'The federation index does not show a last-updated date.',
-  },
   {
     id: 'asian-classic',
     label: 'Asian · Classic',
@@ -55,6 +38,8 @@ const RECORD_SOURCES = [
 ] as const;
 
 export function IPFRulebookPage() {
+  const location = useLocation();
+  const recordsPath = location.pathname.startsWith('/athlete/') ? '/athlete/records' : '/coach/records';
   const [query, setQuery] = useState('');
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [activeRecordSourceId, setActiveRecordSourceId] = useState<string>(RECORD_SOURCES[0].id);
@@ -96,7 +81,7 @@ export function IPFRulebookPage() {
             <div>
               <p className="eyebrow">OFFICIAL FEDERATION SOURCES</p>
               <h2 id="rulebook-records-title">Powerlifting records</h2>
-              <p>Records load from the publishing federation. Refresh this view to pick up source changes; update dates below are the dates reported by each publisher.</p>
+              <p>Browse Asian and World records here. Philippine national records are available on the dedicated <Link to={recordsPath}>Records page</Link>. Refresh this view to pick up source changes; update dates below are the dates reported by each publisher.</p>
             </div>
             <button className="button button-secondary" type="button" onClick={() => setRecordSourceRefresh((refresh) => refresh + 1)}>
               Refresh records
@@ -137,7 +122,7 @@ export function IPFRulebookPage() {
           </article>
 
           <p className="rulebook-record-disclaimer">
-            The national records are published by the Philippine federation, Asian records by the APF, and world records through the database linked by the IPF.
+            Asian records are published by the APF, and world records through the database linked by the IPF.
             Some source tables have not been updated recently; this page shows their published update dates and does not imply they were updated today.
             {' '}<a href="https://www.powerlifting.sport/championships/records" target="_blank" rel="noreferrer">IPF records index</a>
             {' '}· <a href="https://www.asia-powerlifting.com/records" target="_blank" rel="noreferrer">APF records index</a>

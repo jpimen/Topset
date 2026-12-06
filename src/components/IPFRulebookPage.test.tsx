@@ -2,6 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { IPFRulebookPage } from './IPFRulebookPage';
 
 let host: HTMLDivElement;
@@ -20,7 +21,7 @@ afterEach(() => {
 
 describe('IPFRulebookPage', () => {
   it('shows the edition, governing PDF link and section navigation', () => {
-    act(() => root.render(createElement(IPFRulebookPage)));
+    act(() => root.render(createElement(MemoryRouter, null, createElement(IPFRulebookPage))));
     expect(host.textContent).toContain('Effective 1 March 2026');
     expect(host.textContent).toContain('Official source governs');
     expect(host.querySelector('a[href*="2026_IPF_Technical_Rulebook__effective"]')).not.toBeNull();
@@ -30,7 +31,7 @@ describe('IPFRulebookPage', () => {
   });
 
   it('filters summaries and reports an empty search state', () => {
-    act(() => root.render(createElement(IPFRulebookPage)));
+    act(() => root.render(createElement(MemoryRouter, null, createElement(IPFRulebookPage))));
     const input = host.querySelector('input[type="search"]');
     expect(input).not.toBeNull();
     act(() => {
@@ -52,15 +53,16 @@ describe('IPFRulebookPage', () => {
   });
 
   it('opens official records, switches sources and can reload the current source', () => {
-    act(() => root.render(createElement(IPFRulebookPage)));
+    act(() => root.render(createElement(MemoryRouter, null, createElement(IPFRulebookPage))));
     const recordsToggle = [...host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Records');
     expect(recordsToggle).not.toBeUndefined();
 
     act(() => recordsToggle?.click());
     expect(recordsToggle?.getAttribute('aria-expanded')).toBe('true');
-    expect(host.textContent).toContain('Philippine Classic / Raw National Records');
-    expect(host.textContent).toContain('does not show a last-updated date');
-    expect(host.querySelector('iframe[title="Philippine Classic / Raw National Records"]')).not.toBeNull();
+    expect(host.textContent).toContain('Philippine national records are available on the dedicated Records page.');
+    expect(host.textContent).toContain('updated 15 January 2024');
+    expect(host.querySelector('a[href="/coach/records"]')).not.toBeNull();
+    expect(host.querySelector('iframe[title="Asian Classic Powerlifting & Bench Press Records"]')).not.toBeNull();
 
     const asianRecordsTab = [...host.querySelectorAll<HTMLButtonElement>('nav[aria-label="Record categories"] button')]
       .find((button) => button.textContent?.trim() === 'Asian · Classic');

@@ -413,6 +413,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .rulebook-sources ul { display: grid; gap: 7px; padding-left: 19px; }
 .rulebook-sources a { color: var(--gold-text); }
 .rulebook-sources .rulebook-appendix-note { margin-bottom: 0; color: var(--muted); }
+.philippine-records-page { width: min(100%, 1200px); margin: 0 auto; padding: 38px clamp(20px, 4vw, 54px) 64px; }
+.philippine-records-panel { padding: 19px; border: 1px solid var(--border-card); border-radius: 13px; background: var(--surface-card-soft); }
+.philippine-records-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.philippine-records-heading h1 { margin: 5px 0 0; color: var(--text); font: 700 clamp(28px, 4vw, 38px)/1.2 var(--display); letter-spacing: -1.3px; }
+.philippine-records-heading p:last-child { max-width: 700px; margin: 7px 0 0; color: var(--secondary); font-size: 11px; line-height: 1.6; }
+.philippine-records-heading .button { flex: none; }
+.philippine-record-tabs { display: flex; gap: 7px; margin: 16px 0; padding: 2px 1px 9px; overflow-x: auto; overscroll-behavior-x: contain; }
+.philippine-record-tabs button { min-height: 36px; padding: 0 12px; flex: none; border: 1px solid var(--border); border-radius: 999px; color: var(--secondary); background: var(--card); font-size: 10px; font-weight: 700; }
+.philippine-record-tabs button[aria-pressed="true"] { color: var(--gold-text); border-color: var(--border-accent); background: var(--surface-gold-muted); }
+.philippine-record-tabs button:focus-visible, .philippine-records a:focus-visible, .philippine-records button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.philippine-record-source { overflow: hidden; border: 1px solid var(--border-card); border-radius: 11px; background: var(--card); }
+.philippine-record-source-heading { padding: 15px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.philippine-record-source-heading h2 { margin: 0; color: var(--text); font: 700 16px/1.35 var(--display); }
+.philippine-record-source-heading p { max-width: 760px; margin: 6px 0 0; color: var(--secondary); font-size: 11px; line-height: 1.55; }
+.philippine-record-source-heading .philippine-record-update { color: var(--muted); font: 10px/1.5 var(--mono); }
+.philippine-record-source-heading > a { flex: none; color: var(--gold-text); font-size: 11px; font-weight: 700; text-decoration: none; }
+.philippine-record-frame { display: block; width: 100%; height: min(78vh, 780px); min-height: 480px; border: 0; border-top: 1px solid var(--border-divider); background: var(--card); }
+.philippine-records-note { margin: 12px 0 0; color: var(--secondary); font-size: 10px; line-height: 1.7; }
+.philippine-records-note a { color: var(--gold-text); }
+@media (max-width: 600px) { .philippine-records-panel { padding: 15px; } .philippine-records-heading, .philippine-record-source-heading { flex-direction: column; } .philippine-record-frame { min-height: 420px; height: 68vh; } }
 @media (max-width: 800px) { .workspace-body { grid-template-columns: 180px minmax(0, 1fr); } .workspace-header { padding: 0 20px; } }
 
 /* Athlete workspace: focused workout cards with persistent mobile tabs. */
