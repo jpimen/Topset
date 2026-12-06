@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
 import {
   IPF_CHANGES_URL,
   IPF_RULEBOOK_PDF_URL,
@@ -7,46 +6,10 @@ import {
   searchRulebookEntries,
 } from '../lib/ipfRulebook';
 
-const RECORD_SOURCES = [
-  {
-    id: 'asian-classic',
-    label: 'Asian · Classic',
-    title: 'Asian Classic Powerlifting & Bench Press Records',
-    description: 'Official APF records spreadsheet covering squat, bench press, deadlift and total records.',
-    sourceUrl: 'https://www.asia-powerlifting.com/fileadmin/asian-powerlifting/data/records/ASIAN__CLASSIC_RECORDS.2024.1.15-.xlsx',
-    embedUrl: 'https://docs.google.com/gview?embedded=1&url=https%3A%2F%2Fwww.asia-powerlifting.com%2Ffileadmin%2Fasian-powerlifting%2Fdata%2Frecords%2FASIAN__CLASSIC_RECORDS.2024.1.15-.xlsx',
-    sourceUpdatedAt: 'The APF records page lists this sheet as updated 15 January 2024.',
-  },
-  {
-    id: 'asian-equipped',
-    label: 'Asian · Equipped',
-    title: 'Asian Equipped Powerlifting & Bench Press Records',
-    description: 'Official APF records spreadsheet covering squat, bench press, deadlift and total records.',
-    sourceUrl: 'https://www.asia-powerlifting.com/fileadmin/asian-powerlifting/data/records/ASIAN__EQUIPPED_RECORDS--2023.11.26.xlsx',
-    embedUrl: 'https://docs.google.com/gview?embedded=1&url=https%3A%2F%2Fwww.asia-powerlifting.com%2Ffileadmin%2Fasian-powerlifting%2Fdata%2Frecords%2FASIAN__EQUIPPED_RECORDS--2023.11.26.xlsx',
-    sourceUpdatedAt: 'The APF records page lists this sheet as updated 26 November 2023.',
-  },
-  {
-    id: 'world',
-    label: 'World',
-    title: 'IPF World Records',
-    description: 'Live records database linked from the official IPF records page. Use its controls to browse age division, gender, equipment, weight class and lift.',
-    sourceUrl: 'https://goodlift.info/records.php?fd=0&ac=0&sx=M&eq=0',
-    embedUrl: 'https://goodlift.info/records.php?fd=0&ac=0&sx=M&eq=0',
-    sourceUpdatedAt: 'The database reported its latest update as 21 September 2026, 18:16 GMT.',
-  },
-] as const;
-
 export function IPFRulebookPage() {
-  const location = useLocation();
-  const recordsPath = location.pathname.startsWith('/athlete/') ? '/athlete/records' : '/coach/records';
   const [query, setQuery] = useState('');
-  const [recordsOpen, setRecordsOpen] = useState(false);
-  const [activeRecordSourceId, setActiveRecordSourceId] = useState<string>(RECORD_SOURCES[0].id);
-  const [recordSourceRefresh, setRecordSourceRefresh] = useState(0);
   const chapters = useMemo(() => searchRulebookEntries(query), [query]);
   const entryCount = chapters.reduce((count, chapter) => count + chapter.entries.length, 0);
-  const activeRecordSource = RECORD_SOURCES.find((source) => source.id === activeRecordSourceId) ?? RECORD_SOURCES[0];
 
   return (
     <main className="rulebook-page">
@@ -58,15 +21,6 @@ export function IPFRulebookPage() {
           <a className="button button-primary rulebook-pdf-link" href={IPF_RULEBOOK_PDF_URL} target="_blank" rel="noreferrer">
             Open official IPF PDF <span aria-hidden="true">↗</span>
           </a>
-          <button
-            className="button button-secondary rulebook-record-toggle"
-            type="button"
-            aria-expanded={recordsOpen}
-            aria-controls="rulebook-records"
-            onClick={() => setRecordsOpen((isOpen) => !isOpen)}
-          >
-            {recordsOpen ? 'Hide records' : 'Records'}
-          </button>
         </div>
       </header>
 
@@ -74,62 +28,6 @@ export function IPFRulebookPage() {
         <strong>Official source governs</strong>
         <p>These original summaries are for quick reference. The official English IPF Technical Rulebook is definitive; follow it if a summary differs or is unclear.</p>
       </aside>
-
-      {recordsOpen && (
-        <section className="rulebook-records" id="rulebook-records" aria-labelledby="rulebook-records-title">
-          <div className="rulebook-records-heading">
-            <div>
-              <p className="eyebrow">OFFICIAL FEDERATION SOURCES</p>
-              <h2 id="rulebook-records-title">Powerlifting records</h2>
-              <p>Browse Asian and World records here. Philippine national records are available on the dedicated <Link to={recordsPath}>Records page</Link>. Refresh this view to pick up source changes; update dates below are the dates reported by each publisher.</p>
-            </div>
-            <button className="button button-secondary" type="button" onClick={() => setRecordSourceRefresh((refresh) => refresh + 1)}>
-              Refresh records
-            </button>
-          </div>
-
-          <nav className="rulebook-record-tabs" aria-label="Record categories">
-            {RECORD_SOURCES.map((source) => (
-              <button
-                key={source.id}
-                type="button"
-                aria-pressed={activeRecordSource.id === source.id}
-                onClick={() => setActiveRecordSourceId(source.id)}
-              >
-                {source.label}
-              </button>
-            ))}
-          </nav>
-
-          <article className="rulebook-record-source" aria-live="polite">
-            <div className="rulebook-record-source-heading">
-              <div>
-                <h3>{activeRecordSource.title}</h3>
-                <p>{activeRecordSource.description}</p>
-                <p className="rulebook-record-update">{activeRecordSource.sourceUpdatedAt}</p>
-              </div>
-              <a href={activeRecordSource.sourceUrl} target="_blank" rel="noreferrer">
-                Open source <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-            <iframe
-              key={`${activeRecordSource.id}-${recordSourceRefresh}`}
-              className="rulebook-record-frame"
-              src={`${activeRecordSource.embedUrl}${activeRecordSource.embedUrl.includes('?') ? '&' : '?'}topsetRefresh=${recordSourceRefresh}`}
-              title={activeRecordSource.title}
-              loading="lazy"
-            />
-          </article>
-
-          <p className="rulebook-record-disclaimer">
-            Asian records are published by the APF, and world records through the database linked by the IPF.
-            Some source tables have not been updated recently; this page shows their published update dates and does not imply they were updated today.
-            {' '}<a href="https://www.powerlifting.sport/championships/records" target="_blank" rel="noreferrer">IPF records index</a>
-            {' '}· <a href="https://www.asia-powerlifting.com/records" target="_blank" rel="noreferrer">APF records index</a>
-            {' '}· <a href="https://linktr.ee/powerlifting.ph" target="_blank" rel="noreferrer">Philippine federation records index</a>
-          </p>
-        </section>
-      )}
 
       <section className="rulebook-browser" aria-labelledby="rulebook-browser-title">
         <div className="rulebook-browser-heading">
