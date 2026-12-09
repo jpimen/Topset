@@ -986,6 +986,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .week-name-tab { min-height: 38px; padding: 0 7px 0 14px; color: var(--secondary); background: transparent; border: 1px solid transparent; border-radius: 8px 8px 0 0; font-size: 12px; }
 .week-name-tab.selected { color: var(--gold-text); border-color: var(--border-tab); border-bottom-color: var(--text-on-gold); background: var(--surface-selected); box-shadow: inset 0 -2px var(--gold); }
 .program-name-tab-select, .program-name-tab-edit { min-height: 26px; padding: 0 3px; color: inherit; background: transparent; border: 0; font: inherit; white-space: nowrap; }
+.program-name-tab.is-completed .program-name-tab-select { color: var(--gold-text); }
+.program-completion-check { margin-right: 6px; color: var(--gold); font-weight: 800; }
 .program-name-tab-edit { width: 22px; color: var(--secondary); font-size: 12px; }
 .program-name-tab-edit:hover { color: var(--gold-text); }
 .builder-context-menu { position: fixed; z-index: 1000; min-width: 140px; padding: 4px; background: var(--raised); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 28px rgb(0 0 0 / 32%); }
