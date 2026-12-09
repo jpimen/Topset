@@ -41,6 +41,15 @@ export function AthleteProgramPage() {
   ) : [];
   useEffect(() => { if (activeBlockId && activeBlockId !== selectedBlockId) { setSelectedBlockId(activeBlockId); setSelectedWeek(0); } }, [activeBlockId, selectedBlockId]);
   useEffect(() => { if (selectedWeek >= visibleWeeks.length) setSelectedWeek(0); }, [visibleWeeks.length, selectedWeek]);
+  useEffect(() => {
+    if (!supabase || !result?.assignment.id) return;
+    let active = true;
+    void supabase.from('week_training_completions').select('week_id').eq('assignment_id', result.assignment.id)
+      .then(({ data, error: queryError }) => {
+        if (active && !queryError) setCompletedWeeks(Object.fromEntries((data ?? []).map((row) => [row.week_id, true])));
+      });
+    return () => { active = false; };
+  }, [result?.assignment.id]);
   if (loading && !result) return <main className="athlete-page"><div className="dashboard-skeleton" aria-label="Loading program" /></main>;
   if ((error && !result) || !result) return <main className="athlete-page">
     {error && !result && <div className="coach-panel empty-state" role="alert"><h2>Coach program unavailable</h2><p>{error}</p><button className="button button-secondary" type="button" onClick={refresh}>Try again</button></div>}
@@ -48,15 +57,6 @@ export function AthleteProgramPage() {
   </main>;
 
   const week = visibleWeeks[selectedWeek];
-  useEffect(() => {
-    if (!supabase || !result?.assignment.id || !visibleWeeks.length) return;
-    let active = true;
-    void supabase.from('week_training_completions').select('week_id').eq('assignment_id', result.assignment.id)
-      .then(({ data, error: queryError }) => {
-        if (active && !queryError) setCompletedWeeks(Object.fromEntries((data ?? []).map((row) => [row.week_id, true])));
-      });
-    return () => { active = false; };
-  }, [result?.assignment.id, visibleWeeks]);
   const toggleWeekCompletion = async () => {
     if (!supabase || !profile?.id || !week) return;
     setCompletionBusy(true);
