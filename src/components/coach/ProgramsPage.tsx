@@ -24,6 +24,7 @@ export function ProgramsPage() {
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
   const [syncMode, setSyncMode] = useState<'live' | 'snapshot'>('live');
+  const [finishedAssignments, setFinishedAssignments] = useState<Record<string, boolean>>({});
 
   const refresh = async () => {
     try {
@@ -37,6 +38,16 @@ export function ProgramsPage() {
   };
 
   useEffect(() => { void refresh(); }, [coachId]);
+
+  useEffect(() => {
+    if (!supabase || !assignments.length) { setFinishedAssignments({}); return; }
+    let active = true;
+    void supabase.from('week_training_completions').select('assignment_id').in('assignment_id', assignments.map((item) => item.id))
+      .then(({ data, error: queryError }) => {
+        if (active && !queryError) setFinishedAssignments(Object.fromEntries((data ?? []).map((row) => [row.assignment_id, true])));
+      });
+    return () => { active = false; };
+  }, [assignments]);
 
   useEffect(() => {
     let current = true;
@@ -127,7 +138,7 @@ export function ProgramsPage() {
                 <div className="program-card-heading"><div><Link className="program-card-title" to={`/coach/programs/${program.id}`}>{program.name}</Link><p className="program-card-meta"><span>{program.unit.toUpperCase()}</span><span className="program-meta-divider" aria-hidden="true">/</span><span>Updated {new Date(program.updated_at).toLocaleDateString()}</span></p></div><span className={`program-assignment-count${programAssignments.length ? ' has-assignees' : ''}`}>{programAssignments.length} {programAssignments.length === 1 ? 'athlete' : 'athletes'}</span></div>
                 {programAssignments.length ? <div className="program-assigned-athletes" aria-label={`${programAssignments.length} athletes assigned to ${program.name}`}>
                   {programAssignments.map((assignment) => <div className="program-assigned-athlete" key={assignment.id}>
-                    <span><strong>{assignment.athlete?.name ?? 'Athlete'}</strong><small>{[assignment.athlete?.category || 'Athlete', assignment.athlete?.sex ? assignment.athlete.sex[0].toUpperCase() + assignment.athlete.sex.slice(1) : null, assignment.athlete?.weight_class || null].filter(Boolean).join(' · ')}</small></span>
+                    <span><strong>{assignment.athlete?.name ?? 'Athlete'}</strong><small>{[assignment.athlete?.category || 'Athlete', assignment.athlete?.sex ? assignment.athlete.sex[0].toUpperCase() + assignment.athlete.sex.slice(1) : null, assignment.athlete?.weight_class || null].filter(Boolean).join(' · ')}{finishedAssignments[assignment.id] ? ' · Finished training — update program' : ''}</small></span>
                   </div>)}
                 </div> : <div className="program-roster-empty"><span className="program-roster-empty-mark" aria-hidden="true">+</span><span>No athletes assigned yet</span><span className="program-roster-empty-hint">Assign this program to start a roster</span></div>}
               </div>
