@@ -494,6 +494,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .athlete-block-tabs { margin-bottom: 8px; display: flex; gap: 8px; overflow-x: auto; padding: 3px 1px 7px; }
 .athlete-block-tabs button { min-height: 42px; padding: 0 15px; flex: none; border: 1px solid var(--border); border-radius: 9px; color: var(--secondary); background: var(--surface); font-size: 12px; font-weight: 700; }
 .athlete-block-tabs button.selected { color: var(--gold-text); border-color: var(--border-button-hover); background: var(--surface-gold-muted); }
+.athlete-completion-check { margin-right: 6px; color: var(--gold); font-weight: 800; }
 .athlete-block-tabs button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
 .athlete-block-note { margin-bottom: 12px; }
 .athlete-week-tabs { margin-bottom: 16px; display: flex; gap: 8px; overflow-x: auto; padding: 3px 1px 9px; }
