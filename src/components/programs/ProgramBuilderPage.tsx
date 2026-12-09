@@ -198,22 +198,22 @@ function saveFailureMessage(error: unknown): string {
   return `Save failed: ${message}`;
 }
 
-function ProgramNameTab({ kind, label, value, fallback, selected, entering = false, exiting = false, onSelect, onRename, onContextMenu }: {
+function ProgramNameTab({ kind, label, value, fallback, selected, entering = false, exiting = false, completed = false, onSelect, onRename, onContextMenu }: {
   kind: 'block' | 'week'; label: string; value: string; fallback: string; selected: boolean;
-  entering?: boolean; exiting?: boolean;
+  entering?: boolean; exiting?: boolean; completed?: boolean;
   onSelect: () => void; onRename: (name: string) => void; onContextMenu: (event: React.MouseEvent) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   useEffect(() => { if (!editing) setDraft(value); }, [editing, value]);
   const commit = () => { const name = draft.trim() || fallback; onRename(name); setDraft(name); setEditing(false); };
-  return <span className={`program-name-tab ${kind}-name-tab${selected ? ' selected' : ''}${entering ? ' is-entering' : ''}${exiting ? ' is-exiting' : ''}`} onContextMenu={onContextMenu}>
+  return <span className={`program-name-tab ${kind}-name-tab${selected ? ' selected' : ''}${entering ? ' is-entering' : ''}${exiting ? ' is-exiting' : ''}${completed ? ' is-completed' : ''}`} onContextMenu={onContextMenu}>
     {editing
       ? <input autoFocus aria-label={`Rename ${label}`} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => {
         if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
         if (event.key === 'Escape') { event.preventDefault(); setDraft(value); setEditing(false); }
       }} />
-      : <><button type="button" className="program-name-tab-select" aria-pressed={selected} onClick={onSelect}>{value || fallback}</button>{selected && <button type="button" className="program-name-tab-edit" aria-label={`Rename ${label}`} title={`Rename ${label}`} onClick={() => { setDraft(value); setEditing(true); }}>✎</button>}</>}
+      : <><button type="button" className="program-name-tab-select" aria-pressed={selected} onClick={onSelect}>{completed && <span className="program-completion-check" aria-label="Complete">✓</span>}{value || fallback}</button>{selected && <button type="button" className="program-name-tab-edit" aria-label={`Rename ${label}`} title={`Rename ${label}`} onClick={() => { setDraft(value); setEditing(true); }}>✎</button>}</>}
   </span>;
 }
 
@@ -358,6 +358,7 @@ export function ProgramBuilderPage() {
   const [savedDocument, setSavedDocument] = useState<ProgramDocument | null>(null);
   const [programAssignments, setProgramAssignments] = useState<ProgramAssignment[]>([]);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState('');
+  const [completedWeekIds, setCompletedWeekIds] = useState<Set<string>>(() => new Set());
   const [assignmentsLoading, setAssignmentsLoading] = useState(true);
   const [assignmentsError, setAssignmentsError] = useState(false);
   const document = history.present;
@@ -396,6 +397,13 @@ export function ProgramBuilderPage() {
   }, [coachId, programId]);
   useEffect(() => { void refreshProgramAssignments(); }, [refreshProgramAssignments]);
   const selectedAssignment = programAssignments.find((assignment) => assignment.id === selectedAssignmentId) ?? null;
+  useEffect(() => {
+    if (!supabase || !selectedAssignment?.id) { setCompletedWeekIds(new Set()); return; }
+    let active = true;
+    void supabase.from('week_training_completions').select('week_id').eq('assignment_id', selectedAssignment.id)
+      .then(({ data, error }) => { if (active && !error) setCompletedWeekIds(new Set((data ?? []).map((row) => row.week_id))); });
+    return () => { active = false; };
+  }, [selectedAssignment?.id]);
   useEffect(() => {
     const db = supabase;
     const athleteId = selectedAssignment?.athlete_id;
@@ -680,8 +688,10 @@ export function ProgramBuilderPage() {
       {activeWeek.days.length ? <CoachWorkoutCheckInsProvider preferredProgramId={programId}><div className="day-stack">{activeWeek.days.map((day) => <DayCard key={day.id} week={activeWeek} day={day} exercises={exercises} document={document} dispatch={dispatch} setTypeOptions={setTypeOptions} onManageSetTypes={() => setManageSetTypes(true)} onCreateExercise={addCustomInline} layout={layout} layoutEditing={layoutEditing} onToggleLayoutEditing={() => { if (layoutEditing) setLayoutPreview(null); setLayoutEditing((current) => !current); }} onLayoutPreview={setLayoutPreview} onLayoutCommit={(nextLayout) => { setLayoutPreview(null); dispatch({ type: 'set-layout', layout: nextLayout }); }} onLayoutCancel={() => setLayoutPreview(null)} />)}</div><WeekLiftTotals week={activeWeek} exercises={exercises} unit={document.program.unit} /></CoachWorkoutCheckInsProvider> : <section className="coach-panel empty-state"><span className="empty-state-mark">＋</span><h2>No training days in this week</h2><p>Add a day to begin the spreadsheet.</p><button className="button button-primary" onClick={() => dispatch({ type: 'add-day', weekId: activeWeek.id })}>Add first day</button></section>}
     </div>}
     <footer className="builder-footer"><span>WORKING DOCUMENT · {document.program.unit.toUpperCase()}</span><span>Changes save automatically.</span><button className="button button-quiet" onClick={() => void saveAndNavigate('/coach/programs')}>Exit builder</button></footer>
-    <section className={`week-navigation${isDeletingSection ? ' is-deleting' : ''}`}><div className="block-navigation"><div className="block-tabs" role="group" aria-label="Program blocks">{blocks.map((block, index) => <ProgramNameTab key={block.id} kind="block" label={`block ${index + 1}`} value={block.name} fallback="Block" selected={selectedBlockId === block.id} entering={enteringBlockId === block.id} exiting={exitingBlockId === block.id} onSelect={() => { setSelectedBlockId(block.id); const weekId = document.weeks.find((week) => week.block_id === block.id)?.id ?? ''; setSelectedWeek(weekId); setEnteringWeekId(weekId || null); }} onRename={(name) => dispatch({ type: 'rename-block', blockId: block.id, name })} onContextMenu={(event) => { event.preventDefault(); setContextMenu({ kind: 'block', id: block.id, x: event.clientX, y: event.clientY }); }} />)}</div><div className="block-actions"><button className="button button-secondary builder-action-add" onClick={addBlock}>＋ Add block</button></div>{activeWeek && <button className="button button-primary builder-add-day" onClick={() => dispatch({ type: 'add-day', weekId: activeWeek.id })}>＋ Add day</button>}</div><div className="week-navigation-row"><div className="week-tabs" role="group" aria-label="Program weeks">{visibleWeeks.map((week) => <ProgramNameTab key={week.id} kind="week" label={week.name || 'Week'} value={week.name} fallback="Week" selected={activeWeek?.id === week.id} entering={enteringWeekId === week.id} exiting={exitingWeekIds.has(week.id)} onSelect={() => { setSelectedWeek(week.id); setEnteringWeekId(week.id); }} onRename={(name) => dispatch({ type: 'rename-week', weekId: week.id, name })} onContextMenu={(event) => { event.preventDefault(); setContextMenu({ kind: 'week', id: week.id, x: event.clientX, y: event.clientY }); }} />)}</div><div className="week-actions"><button className="button button-secondary builder-action-add" onClick={addWeek}>＋ Add week</button></div></div></section>
+    <section className={`week-navigation${isDeletingSection ? ' is-deleting' : ''}`}><div className="block-navigation"><div className="block-tabs" role="group" aria-label="Program blocks">{blocks.map((block, index) => <ProgramNameTab key={block.id} kind="block" label={`block ${index + 1}`} value={block.name} fallback="Block" selected={selectedBlockId === block.id} completed={document.weeks.filter((item) => item.block_id === block.id).length > 0 && document.weeks.filter((item) => item.block_id === block.id).every((item) => completedWeekIds.has(item.id))} entering={enteringBlockId === block.id} exiting={exitingBlockId === block.id} onSelect={() => { setSelectedBlockId(block.id); const weekId = document.weeks.find((week) => week.block_id === block.id)?.id ?? ''; setSelectedWeek(weekId); setEnteringWeekId(weekId || null); }} onRename={(name) => dispatch({ type: 'rename-block', blockId: block.id, name })} onContextMenu={(event) => { event.preventDefault(); setContextMenu({ kind: 'block', id: block.id, x: event.clientX, y: event.clientY }); }} />)}</div><div className="block-actions"><button className="button button-secondary builder-action-add" onClick={addBlock}>＋ Add block</button></div>{activeWeek && <button className="button button-primary builder-add-day" onClick={() => dispatch({ type: 'add-day', weekId: activeWeek.id })}>＋ Add day</button>}</div><div className="week-navigation-row"><div className="week-tabs" role="group" aria-label="Program weeks">{visibleWeeks.map((week) => <ProgramNameTab key={week.id} kind="week" label={week.name || 'Week'} value={week.name} fallback="Week" selected={activeWeek?.id === week.id} completed={completedWeekIds.has(week.id)} entering={enteringWeekId === week.id} exiting={exitingWeekIds.has(week.id)} onSelect={() => { setSelectedWeek(week.id); setEnteringWeekId(week.id); }} onRename={(name) => dispatch({ type: 'rename-week', weekId: week.id, name })} onContextMenu={(event) => { event.preventDefault(); setContextMenu({ kind: 'week', id: week.id, x: event.clientX, y: event.clientY }); }} />)}</div><div className="week-actions"><button className="button button-secondary builder-action-add" onClick={addWeek}>＋ Add week</button></div></div></section>
     {contextMenu && <div className="builder-context-menu" role="menu" style={{ left: contextMenu.x, top: contextMenu.y }} onClick={(event) => event.stopPropagation()}><button type="button" role="menuitem" onClick={() => { if (contextMenu.kind === 'block') removeBlock(contextMenu.id); else removeWeek(contextMenu.id); setContextMenu(null); }}>{contextMenu.kind === 'block' ? 'Remove block' : 'Remove week'}</button></div>}
     {manageSetTypes && <SetTypeOptionsDialog options={customSetTypes} onClose={() => setManageSetTypes(false)} onSave={saveSetTypeOptions} />}
   </main>;
 }
+
+

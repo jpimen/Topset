@@ -119,11 +119,15 @@ export function AthleteProgramPage() {
       <AthleteWorkoutSessionsProvider key={`${profile?.id}:${result.assignment.id}`} athleteId={profile!.id} assignmentId={result.assignment.id} verifiedAt={verifiedAt}>
       {result.program.weeks.length === 0 ? <section className="coach-panel empty-state"><h2>Your program is being prepared</h2><p>There are no weeks in this plan yet.</p></section> : <>
         {displayBlocks.length > 0 && <nav className="athlete-block-tabs" aria-label="Program blocks">
-          {displayBlocks.map((block, index) => <button key={block.id} className={activeBlockId === block.id ? 'selected' : ''} aria-pressed={activeBlockId === block.id} onClick={() => { setSelectedBlockId(block.id); setSelectedWeek(0); }}>{block.name || `Block ${index + 1}`}</button>)}
+          {displayBlocks.map((block, index) => {
+            const blockWeeks = result.program.weeks.filter((item) => (item.block_id && displayBlocks.some((candidate) => candidate.id === item.block_id) ? item.block_id : LEGACY_BLOCK_ID) === block.id);
+            const blockDone = blockWeeks.length > 0 && blockWeeks.every((item) => completedWeeks[item.id]);
+            return <button key={block.id} className={activeBlockId === block.id ? 'selected' : ''} aria-pressed={activeBlockId === block.id} onClick={() => { setSelectedBlockId(block.id); setSelectedWeek(0); }}>{blockDone && <span className="athlete-completion-check" aria-label="Block complete">✓</span>}{block.name || `Block ${index + 1}`}</button>;
+          })}
         </nav>}
         {activeBlock?.notes && <p className="athlete-week-note athlete-block-note">{activeBlock.notes}</p>}
         <nav className="athlete-week-tabs" aria-label="Program weeks">
-          {visibleWeeks.map((item, index) => <button key={item.id} className={selectedWeek === index ? 'selected' : ''} aria-pressed={selectedWeek === index} onClick={() => setSelectedWeek(index)}>{item.name}</button>)}
+          {visibleWeeks.map((item, index) => <button key={item.id} className={selectedWeek === index ? 'selected' : ''} aria-pressed={selectedWeek === index} onClick={() => setSelectedWeek(index)}>{completedWeeks[item.id] && <span className="athlete-completion-check" aria-label="Week complete">✓</span>}{item.name}</button>)}
         </nav>
         {week && <section className="athlete-program-days" aria-label={week.name}>
             {week.notes && <p className="athlete-week-note">{week.notes}</p>}
