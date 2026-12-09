@@ -132,13 +132,15 @@ export function ProgramsPage() {
         : filtered.length === 0 ? <div className="empty-state"><h2>No matching programs</h2><p>Try a different search.</p></div>
           : <div className="program-list" role="list">{filtered.map((program) => {
             const programAssignments = assignmentsByProgram.get(program.id) ?? [];
-            return <article className="program-list-row" key={program.id} role="listitem">
+            const hasFinishedTraining = programAssignments.some((assignment) => finishedAssignments[assignment.id]);
+            return <article className={`program-list-row${hasFinishedTraining ? ' has-finished-training' : ''}`} key={program.id} role="listitem">
               <ProgramRosterMark className="program-list-icon" assignments={programAssignments} photoUrls={photoUrls} />
               <div className="program-list-main">
                 <div className="program-card-heading"><div><Link className="program-card-title" to={`/coach/programs/${program.id}`}>{program.name}</Link><p className="program-card-meta"><span>{program.unit.toUpperCase()}</span><span className="program-meta-divider" aria-hidden="true">/</span><span>Updated {new Date(program.updated_at).toLocaleDateString()}</span></p></div><span className={`program-assignment-count${programAssignments.length ? ' has-assignees' : ''}`}>{programAssignments.length} {programAssignments.length === 1 ? 'athlete' : 'athletes'}</span></div>
                 {programAssignments.length ? <div className="program-assigned-athletes" aria-label={`${programAssignments.length} athletes assigned to ${program.name}`}>
                   {programAssignments.map((assignment) => <div className="program-assigned-athlete" key={assignment.id}>
-                    <span><strong>{assignment.athlete?.name ?? 'Athlete'}</strong><small>{[assignment.athlete?.category || 'Athlete', assignment.athlete?.sex ? assignment.athlete.sex[0].toUpperCase() + assignment.athlete.sex.slice(1) : null, assignment.athlete?.weight_class || null].filter(Boolean).join(' · ')}{finishedAssignments[assignment.id] ? ' · Finished training — update program' : ''}</small></span>
+                    <span><strong>{assignment.athlete?.name ?? 'Athlete'}</strong><small>{[assignment.athlete?.category || 'Athlete', assignment.athlete?.sex ? assignment.athlete.sex[0].toUpperCase() + assignment.athlete.sex.slice(1) : null, assignment.athlete?.weight_class || null].filter(Boolean).join(' · ')}</small></span>
+                    {finishedAssignments[assignment.id] && <span className="program-finished-badge"><span aria-hidden="true">✓</span> Training finished <span className="program-finished-action">Update program</span></span>}
                   </div>)}
                 </div> : <div className="program-roster-empty"><span className="program-roster-empty-mark" aria-hidden="true">+</span><span>No athletes assigned yet</span><span className="program-roster-empty-hint">Assign this program to start a roster</span></div>}
               </div>
