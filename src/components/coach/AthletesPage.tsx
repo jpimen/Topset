@@ -24,6 +24,7 @@ export function AthletesPage() {
   const [selectedAthlete, setSelectedAthlete] = useState<CoachLink | null>(null);
   const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string | null>(null);
   const [rosterPhotoUrls, setRosterPhotoUrls] = useState<Record<string, string>>({});
+  const [doneWeeks, setDoneWeeks] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let current = true;
@@ -83,6 +84,20 @@ export function AthletesPage() {
   }, [coachId]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    if (!supabase || !assignments.length) { setDoneWeeks({}); return; }
+    let active = true;
+    const ids = assignments.map((assignment) => assignment.id);
+    void supabase.from('week_training_completions').select('assignment_id').in('assignment_id', ids)
+      .then(({ data, error: queryError }) => {
+        if (!active || queryError) return;
+        const counts: Record<string, number> = {};
+        (data ?? []).forEach((row) => { counts[row.assignment_id] = (counts[row.assignment_id] ?? 0) + 1; });
+        setDoneWeeks(counts);
+      });
+    return () => { active = false; };
+  }, [assignments]);
 
   const assignmentsByAthlete = useMemo(() => {
     const grouped = new Map<string, ProgramAssignment[]>();
@@ -224,7 +239,7 @@ export function AthletesPage() {
                       <span className="roster-athlete-identity"><strong>{link.athlete?.name ?? 'Athlete'}</strong><small>View athlete profile</small></span>
                     </button>
                     <small>Linked {new Date(link.created_at).toLocaleDateString()}</small>
-                    {athleteAssignments.length ? <small>Program: {athleteAssignments.map((item) => `${item.program?.name ?? 'Program'} · ${item.sync_mode} · starts ${item.start_date}`).join(', ')}</small> : <small>No program assigned</small>}
+                    {athleteAssignments.length ? <small>Program: {athleteAssignments.map((item) => `${item.program?.name ?? 'Program'} · ${item.sync_mode} · ${doneWeeks[item.id] ?? 0} week${doneWeeks[item.id] === 1 ? '' : 's'} done · starts ${item.start_date}`).join(', ')}</small> : <small>No program assigned</small>}
                   </div>
                   <div className="program-row-actions">
                     {athleteAssignments.map((assignment) => <button key={assignment.id} className="button button-quiet danger-quiet" disabled={busyId === assignment.id} onClick={() => void stopAssignment(assignment)}>End assignment</button>)}

@@ -7,6 +7,7 @@ import { useAthleteProgram } from './useAthleteProgram';
 import { AthleteWorkoutSessionsProvider } from './AthleteWorkoutSessionsProvider';
 import { normalizeProgramLayout, programLayoutColumns } from '../../lib/programs/layout';
 import { createProgramPng } from '../../lib/athlete/programImage';
+import { supabase } from '../../lib/supabase';
 
 const LEGACY_BLOCK_ID = '__legacy_block__';
 
@@ -26,6 +27,8 @@ export function AthleteProgramPage() {
   const [selectedWeek, setSelectedWeek] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
+  const [completedWeeks, setCompletedWeeks] = useState<Record<string, boolean>>({});
+  const [completionBusy, setCompletionBusy] = useState(false);
   const displayBlocks = result ? (() => {
     const blocks = result.program.blocks;
     const hasUnmatchedWeek = result.program.weeks.some((week) => !week.block_id || !blocks.some((block) => block.id === week.block_id));
@@ -38,6 +41,15 @@ export function AthleteProgramPage() {
   ) : [];
   useEffect(() => { if (activeBlockId && activeBlockId !== selectedBlockId) { setSelectedBlockId(activeBlockId); setSelectedWeek(0); } }, [activeBlockId, selectedBlockId]);
   useEffect(() => { if (selectedWeek >= visibleWeeks.length) setSelectedWeek(0); }, [visibleWeeks.length, selectedWeek]);
+  useEffect(() => {
+    if (!supabase || !result?.assignment.id) return;
+    let active = true;
+    void supabase.from('week_training_completions').select('week_id').eq('assignment_id', result.assignment.id)
+      .then(({ data, error: queryError }) => {
+        if (active && !queryError) setCompletedWeeks(Object.fromEntries((data ?? []).map((row) => [row.week_id, true])));
+      });
+    return () => { active = false; };
+  }, [result?.assignment.id]);
   if (loading && !result) return <main className="athlete-page"><div className="dashboard-skeleton" aria-label="Loading program" /></main>;
   if ((error && !result) || !result) return <main className="athlete-page">
     {error && !result && <div className="coach-panel empty-state" role="alert"><h2>Coach program unavailable</h2><p>{error}</p><button className="button button-secondary" type="button" onClick={refresh}>Try again</button></div>}
@@ -45,6 +57,22 @@ export function AthleteProgramPage() {
   </main>;
 
   const week = visibleWeeks[selectedWeek];
+  const toggleWeekCompletion = async () => {
+    if (!supabase || !profile?.id || !week) return;
+    setCompletionBusy(true);
+    try {
+      if (completedWeeks[week.id]) {
+        const { error: saveError } = await supabase.from('week_training_completions').delete().eq('assignment_id', result.assignment.id).eq('week_id', week.id);
+        if (saveError) throw saveError;
+        setCompletedWeeks((current) => ({ ...current, [week.id]: false }));
+      } else {
+        const { error: saveError } = await supabase.from('week_training_completions').insert({ assignment_id: result.assignment.id, week_id: week.id, athlete_id: profile.id });
+        if (saveError) throw saveError;
+        setCompletedWeeks((current) => ({ ...current, [week.id]: true }));
+      }
+    } catch (cause) { setExportStatus(cause instanceof Error ? cause.message : 'Could not save week completion.'); }
+    finally { setCompletionBusy(false); }
+  };
   const layout = normalizeProgramLayout(result.program.layout);
   const tableColumnWeights = [
     layout.columns.exercise, layout.columns.set_type, layout.columns.sets, layout.columns.reps,
@@ -121,6 +149,7 @@ export function AthleteProgramPage() {
                 </table>
               </div>}
             </details>)}
+            <div className="athlete-week-completion"><button className={`button ${completedWeeks[week.id] ? 'button-secondary' : 'button-primary'}`} type="button" onClick={toggleWeekCompletion} disabled={completionBusy || offline}>{completionBusy ? 'Saving…' : completedWeeks[week.id] ? '✓ Training week done' : 'Mark week training done'}</button></div>
           </section>}
       </>}
       </AthleteWorkoutSessionsProvider>

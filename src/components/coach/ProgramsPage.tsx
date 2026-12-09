@@ -24,6 +24,7 @@ export function ProgramsPage() {
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
   const [syncMode, setSyncMode] = useState<'live' | 'snapshot'>('live');
+  const [finishedAssignments, setFinishedAssignments] = useState<Record<string, boolean>>({});
 
   const refresh = async () => {
     try {
@@ -37,6 +38,16 @@ export function ProgramsPage() {
   };
 
   useEffect(() => { void refresh(); }, [coachId]);
+
+  useEffect(() => {
+    if (!supabase || !assignments.length) { setFinishedAssignments({}); return; }
+    let active = true;
+    void supabase.from('week_training_completions').select('assignment_id').in('assignment_id', assignments.map((item) => item.id))
+      .then(({ data, error: queryError }) => {
+        if (active && !queryError) setFinishedAssignments(Object.fromEntries((data ?? []).map((row) => [row.assignment_id, true])));
+      });
+    return () => { active = false; };
+  }, [assignments]);
 
   useEffect(() => {
     let current = true;
@@ -121,10 +132,11 @@ export function ProgramsPage() {
         : filtered.length === 0 ? <div className="empty-state"><h2>No matching programs</h2><p>Try a different search.</p></div>
           : <div className="program-list" role="list">{filtered.map((program) => {
             const programAssignments = assignmentsByProgram.get(program.id) ?? [];
-            return <article className="program-list-row" key={program.id} role="listitem">
+            const hasFinishedTraining = programAssignments.some((assignment) => finishedAssignments[assignment.id]);
+            return <article className={`program-list-row${hasFinishedTraining ? ' has-finished-training' : ''}`} key={program.id} role="listitem">
               <ProgramRosterMark className="program-list-icon" assignments={programAssignments} photoUrls={photoUrls} />
               <div className="program-list-main">
-                <div className="program-card-heading"><div><Link className="program-card-title" to={`/coach/programs/${program.id}`}>{program.name}</Link><p className="program-card-meta"><span>{program.unit.toUpperCase()}</span><span className="program-meta-divider" aria-hidden="true">/</span><span>Updated {new Date(program.updated_at).toLocaleDateString()}</span></p></div><span className={`program-assignment-count${programAssignments.length ? ' has-assignees' : ''}`}>{programAssignments.length} {programAssignments.length === 1 ? 'athlete' : 'athletes'}</span></div>
+                <div className="program-card-heading"><div><Link className="program-card-title" to={`/coach/programs/${program.id}`}>{program.name}</Link><p className="program-card-meta"><span>{program.unit.toUpperCase()}</span><span className="program-meta-divider" aria-hidden="true">/</span><span>Updated {new Date(program.updated_at).toLocaleDateString()}</span></p></div><div className="program-heading-indicators">{hasFinishedTraining && <span className="program-finished-badge"><span aria-hidden="true">✓</span> Update program</span>}<span className={`program-assignment-count${programAssignments.length ? ' has-assignees' : ''}`}>{programAssignments.length} {programAssignments.length === 1 ? 'athlete' : 'athletes'}</span></div></div>
                 {programAssignments.length ? <div className="program-assigned-athletes" aria-label={`${programAssignments.length} athletes assigned to ${program.name}`}>
                   {programAssignments.map((assignment) => <div className="program-assigned-athlete" key={assignment.id}>
                     <span><strong>{assignment.athlete?.name ?? 'Athlete'}</strong><small>{[assignment.athlete?.category || 'Athlete', assignment.athlete?.sex ? assignment.athlete.sex[0].toUpperCase() + assignment.athlete.sex.slice(1) : null, assignment.athlete?.weight_class || null].filter(Boolean).join(' · ')}</small></span>
