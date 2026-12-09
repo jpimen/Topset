@@ -778,6 +778,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .program-meta-divider { color: var(--muted); }
 .program-assignment-count { flex: none; padding: 5px 8px; color: var(--secondary); background: var(--surface-control); border: 1px solid var(--border-control); border-radius: 6px; font: 9px var(--mono); }
 .program-assignment-count.has-assignees { color: var(--text-success); background: var(--surface-success); border-color: var(--border-success); }
+.program-heading-indicators { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.program-heading-indicators .program-finished-badge { margin-left: 0; }
 .program-assigned-athletes { margin-top: 13px; display: flex; flex-wrap: wrap; gap: 7px; }
 .program-assigned-athlete { min-width: 0; padding: 7px 10px; display: flex; align-items: center; gap: 8px; background: var(--surface-control); border: 1px solid var(--border-control); border-radius: 9px; }
 .program-assigned-athlete:has(.program-finished-badge) { flex-wrap: wrap; border-color: color-mix(in srgb, var(--gold) 42%, var(--border-control)); background: color-mix(in srgb, var(--gold) 7%, var(--surface-control)); }
