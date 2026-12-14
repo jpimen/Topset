@@ -7,7 +7,7 @@ import { isCoachInviteCodeValid } from '../lib/coachAthletes';
 import { normalizeCoachInviteInput } from '../lib/coachInvite';
 import { ThemeToggle } from './ThemeToggle';
 
-type Mode = 'login' | 'signup';
+type Mode = 'login' | 'signup' | 'forgot-password' | 'reset-password';
 type IconName = 'barbell' | 'coach' | 'athlete' | 'mail' | 'lock' | 'eye' | 'check' | 'arrow' | 'shield' | 'info' | 'spark';
 type FieldErrors = Record<string, string>;
 type WeightUnit = 'kg' | 'lb';
@@ -51,6 +51,7 @@ function getAuthErrorMessage(error: unknown): string {
   const name = typeof details.name === 'string' ? details.name.toLowerCase() : '';
   if (error instanceof TypeError || name.includes('retryablefetch') || /failed to fetch|network error|fetch failed|load failed/i.test(message)) return networkErrorMessage;
   if (normalizedMessage.includes('email not confirmed') || code.includes('email_not_confirmed')) return 'Your email address is not confirmed yet. Check your inbox, then try signing in again.';
+  if (normalizedMessage.includes('provider is not enabled') || code.includes('provider_disabled')) return 'Google sign-in is not enabled for this Supabase project. Enable Google under Authentication → Providers, then try again.';
   if (normalizedMessage.includes('already registered') || normalizedMessage.includes('already been registered') || code.includes('user_already_exists')) return 'An account with this email is already registered. Sign in instead.';
   if (normalizedMessage.includes('invalid login credentials') || code.includes('invalid_credentials')) return 'Email or password is incorrect. Check your details and try again.';
   return 'We could not complete that request. Please try again.';
@@ -82,7 +83,50 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const isCredentialsStep = mode === 'signup' && selectedRole !== null;
 
   if (loading) return <main className="state-screen auth-state-screen"><span className="spinner" />Checking your account…</main>;
-  if (session) return <Navigate to={profile ? `/${profile.role}` : '/'} replace />;
+  if (session && mode !== 'reset-password') return <Navigate to={profile ? `/${profile.role}` : '/'} replace />;
+
+  async function sendPasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !configured) return;
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') ?? '').trim();
+    const parsed = z.email('Enter a valid email address.').safeParse(email);
+    setError(null);
+    setNotice(null);
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Enter a valid email address.'); return; }
+    setBusy(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${window.location.origin}/reset-password` });
+      if (resetError) throw resetError;
+      setNotice('If an account exists for this email, a password reset link is on its way.');
+    } catch (resetError) {
+      console.error('Supabase password reset request failed', resetError);
+      setError(getAuthErrorMessage(resetError));
+    } finally { setBusy(false); }
+  }
+
+  async function updatePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !configured) return;
+    const form = new FormData(event.currentTarget);
+    const password = String(form.get('password') ?? '');
+    const confirm = String(form.get('confirmPassword') ?? '');
+    const valid = z.string().min(8, 'Use at least 8 characters.').safeParse(password);
+    setError(null);
+    setNotice(null);
+    if (!valid.success) { setError(valid.error.issues[0]?.message ?? 'Choose a stronger password.'); return; }
+    if (password !== confirm) { setError('Passwords do not match.'); return; }
+    setBusy(true);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setNotice('Your password has been updated. You can now sign in with it.');
+      window.setTimeout(() => navigate('/login', { replace: true }), 1200);
+    } catch (updateError) {
+      console.error('Supabase password update failed', updateError);
+      setError(getAuthErrorMessage(updateError));
+    } finally { setBusy(false); }
+  }
 
   function chooseRole(role: Role) {
     setRoleChoice(role);
@@ -249,17 +293,25 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   const appHeader = <header className="auth-header"><Logo /><span className="header-mark">TOPSET PLATFORM</span><ThemeToggle variant="icon" className="theme-toggle-auth" /></header>;
 
-  if (mode === 'login') {
+  if (mode === 'login' || mode === 'forgot-password' || mode === 'reset-password') {
+    const recovery = mode === 'forgot-password' || mode === 'reset-password';
     return (
       <main className="auth-page auth-login-page">
         <section className="auth-main auth-card login-card">
           <div className="auth-card-top"><div className="card-brandline"><span className="card-brand-mark"><Icon name="barbell" /></span><span className="eyebrow">TOPSET PLATFORM</span></div><div className="auth-header-actions"><span className="calibration-mark"><Icon name="shield" /> SECURE SIGN-IN</span><ThemeToggle variant="icon" className="theme-toggle-auth" /></div></div>
-          <p className="eyebrow welcome-eyebrow"><span className="eyebrow-dot" /> WELCOME BACK</p>
-          <h1>Sign in to <em>Topset</em></h1>
-          <p className="auth-subtitle">Pick up where your last session left off.</p>
+          <p className="eyebrow welcome-eyebrow"><span className="eyebrow-dot" /> {mode === 'reset-password' ? 'SECURE YOUR ACCOUNT' : mode === 'forgot-password' ? 'ACCOUNT RECOVERY' : 'WELCOME BACK'}</p>
+          <h1>{mode === 'reset-password' ? <>Choose a new <em>password</em></> : mode === 'forgot-password' ? <>Forgot your <em>password?</em></> : <>Sign in to <em>Topset</em></>}</h1>
+          <p className="auth-subtitle">{mode === 'reset-password' ? 'Set a new password for your Topset account.' : mode === 'forgot-password' ? 'Enter your email and we’ll send you a password reset link.' : 'Pick up where your last session left off.'}</p>
           {error && <AlertBanner tone="error" message={error} />}
           {notice && <AlertBanner tone="success" message={notice} />}
-          <form className="auth-form login-form" onSubmit={(event) => void onSubmit(event)} noValidate>
+          {mode === 'forgot-password' ? <form className="auth-form login-form" onSubmit={(event) => void sendPasswordReset(event)} noValidate>
+            <TextInput label="Email address" name="email" type="email" autoComplete="email" placeholder="you@example.com" icon={<Icon name="mail" />} />
+            <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Send reset link</Button>
+          </form> : mode === 'reset-password' ? <form className="auth-form login-form" onSubmit={(event) => void updatePassword(event)} noValidate>
+            <PasswordInput id="new-password" name="password" autoComplete="new-password" label="New password" placeholder="Enter a new password" show={showPassword} onToggle={() => setShowPassword((value) => !value)} />
+            <PasswordInput id="confirm-new-password" name="confirmPassword" autoComplete="new-password" label="Confirm new password" placeholder="Enter it again" show={showPassword} onToggle={() => setShowPassword((value) => !value)} />
+            <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Update password</Button>
+          </form> : <form className="auth-form login-form" onSubmit={(event) => void onSubmit(event)} noValidate>
             <TextInput label="Email address" name="email" type="email" autoComplete="email" placeholder="you@example.com" icon={<Icon name="mail" />} onBlur={(event) => validateField('email', event.currentTarget.value)} error={fieldErrors.email} />
             <PasswordInput id="login-password" name="password" autoComplete="current-password" placeholder="Enter your password" show={showPassword} onToggle={() => setShowPassword((value) => !value)} error={fieldErrors.password} onBlur={(event) => {
               const next = { ...fieldErrors };
@@ -267,12 +319,12 @@ export function AuthPage({ mode }: { mode: Mode }) {
               else delete next.password;
               setFieldErrors(next);
             }} />
-            <div className="form-actions"><span className="keep-note"><Icon name="shield" /> Your session stays private</span></div>
+            <div className="form-actions"><span className="keep-note"><Icon name="shield" /> Your session stays private</span><Link className="forgot-password-link" to="/forgot-password">Forgot password?</Link></div>
             <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Sign in</Button>
-          </form>
-          <Divider />
-          <Button variant="secondary" disabled={!configured || busy} onClick={() => void signInWithGoogle()} icon={<GoogleMark />}>Continue with Google</Button>
-          <p className="switch-mode">New to Topset? <Link to="/signup">Create account</Link></p>
+          </form>}
+          {mode === 'login' && <><Divider />
+          <Button variant="secondary" disabled={!configured || busy} onClick={() => void signInWithGoogle()} icon={<GoogleMark />}>Continue with Google</Button></>}
+          <p className="switch-mode">{recovery ? <>Remembered it? <Link to="/login">Back to sign in</Link></> : <>New to Topset? <Link to="/signup">Create account</Link></>}</p>
         </section>
       </main>
     );
