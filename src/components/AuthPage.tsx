@@ -86,6 +86,12 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [passwordValue, setPasswordValue] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => {
+    try { return window.localStorage.getItem('topset-remember-login') === 'true'; } catch { return false; }
+  });
+  const [rememberedEmail] = useState(() => {
+    try { return window.localStorage.getItem('topset-remembered-email') ?? ''; } catch { return ''; }
+  });
   const [weightUnit, setWeightUnit] = useState<WeightUnit>('kg');
   const [signupSex, setSignupSex] = useState<'' | 'male' | 'female'>('');
   const [signupWeightClass, setSignupWeightClass] = useState('');
@@ -192,6 +198,15 @@ export function AuthPage({ mode }: { mode: Mode }) {
           return;
         }
         setFieldErrors({});
+        try {
+          if (values.get('rememberMe') === 'on') {
+            window.localStorage.setItem('topset-remember-login', 'true');
+            window.localStorage.setItem('topset-remembered-email', parsed.data.email);
+          } else {
+            window.localStorage.removeItem('topset-remember-login');
+            window.localStorage.removeItem('topset-remembered-email');
+          }
+        } catch { /* Login still works when browser storage is unavailable. */ }
         authRequestStarted = true;
         const { error: authError } = await supabase.auth.signInWithPassword(parsed.data);
         if (authError) throw authError;
@@ -329,14 +344,14 @@ export function AuthPage({ mode }: { mode: Mode }) {
             <PasswordInput id="confirm-new-password" name="confirmPassword" autoComplete="new-password" label="Confirm new password" placeholder="Enter it again" show={showPassword} onToggle={() => setShowPassword((value) => !value)} />
             <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Update password</Button>
           </form> : <form className="auth-form login-form" onSubmit={(event) => void onSubmit(event)} noValidate>
-            <TextInput label="Email address" name="email" type="email" autoComplete="email" placeholder="you@example.com" icon={<Icon name="mail" />} onBlur={(event) => validateField('email', event.currentTarget.value)} error={fieldErrors.email} />
+            <TextInput label="Email address" name="email" type="email" autoComplete="email" placeholder="you@example.com" icon={<Icon name="mail" />} defaultValue={rememberMe ? rememberedEmail : ''} onBlur={(event) => validateField('email', event.currentTarget.value)} error={fieldErrors.email} />
             <PasswordInput id="login-password" name="password" autoComplete="current-password" placeholder="Enter your password" show={showPassword} onToggle={() => setShowPassword((value) => !value)} error={fieldErrors.password} onBlur={(event) => {
               const next = { ...fieldErrors };
               if (!event.currentTarget.value) next.password = 'Enter your password.';
               else delete next.password;
               setFieldErrors(next);
             }} />
-            <div className="form-actions"><span className="keep-note"><Icon name="shield" /> Your session stays private</span><Link className="forgot-password-link" to="/forgot-password">Forgot password?</Link></div>
+            <div className="form-actions"><label className="remember-me"><input type="checkbox" name="rememberMe" checked={rememberMe} onChange={(event) => setRememberMe(event.currentTarget.checked)} /><span>Remember me</span></label><Link className="forgot-password-link" to="/forgot-password">Forgot password?</Link></div>
             <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Sign in</Button>
           </form>}
           {mode === 'login' && <><Divider />

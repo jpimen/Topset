@@ -78,6 +78,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .password-shell .password-toggle { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--secondary); }
 .password-toggle:hover { color: var(--gold-text); background: var(--overlay-hover); }
 .form-actions { display: flex; justify-content: space-between; align-items: center; min-height: 20px; margin-top: -8px; }
+.remember-me { display: inline-flex; align-items: center; gap: 8px; color: var(--secondary); font-size: 12px; cursor: pointer; }
+.remember-me input { width: 15px; height: 15px; margin: 0; accent-color: var(--gold); }
 .keep-note { display: inline-flex; align-items: center; gap: 8px; color: var(--secondary); font-size: 12px; }
 .keep-note svg { width: 16px; height: 16px; color: var(--gold-text); }
 .forgot-password-link { color: var(--gold-text); font-size: 12px; font-weight: 700; text-decoration: none; }
