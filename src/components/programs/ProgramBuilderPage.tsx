@@ -2,6 +2,25 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { EditableGridCell, focusProgramGridCell } from './EditableGridCell';
+
+function evaluateLoadExpression(value: string): string | null {
+  const text = value.replace(/\s+/g, '');
+  if (!text) return '';
+  if (!/^[0-9.+*/()\-]+$/.test(text)) return null;
+  const tokens = text.match(/\d*\.?\d+|[()+\-*/]/g);
+  if (!tokens || tokens.join('') !== text) return null;
+  let index = 0;
+  const factor = (): number => {
+    const token = tokens[index++];
+    if (token === '+') return factor();
+    if (token === '-') return -factor();
+    if (token === '(') { const result = expression(); if (tokens[index++] !== ')') throw new Error(); return result; }
+    const result = Number(token); if (!Number.isFinite(result)) throw new Error(); return result;
+  };
+  const term = (): number => { let result = factor(); while (tokens[index] === '*' || tokens[index] === '/') { const op = tokens[index++]; const next = factor(); result = op === '*' ? result * next : result / next; } return result; };
+  const expression = (): number => { let result = term(); while (tokens[index] === '+' || tokens[index] === '-') { const op = tokens[index++]; const next = term(); result = op === '+' ? result + next : result - next; } return result; };
+  try { const result = expression(); return index === tokens.length && Number.isFinite(result) ? String(Number(result.toFixed(4))) : null; } catch { return null; }
+}
 import { useCoachId } from '../coach/useCoachId';
 import { createBlankRow, createProgramHistory, createRow, parseReps, programReducer, validateLoad } from '../../lib/programs/document';
 import { defaultProgramLayout, programLayoutColumns, type ProgramLayout } from '../../lib/programs/layout';
@@ -267,9 +286,10 @@ function ProgramRow({ row, rowIndex, dayId, exercises, programUnit, setTypeOptio
     : loggedLoads.reduce((sum, load) => sum + load * repsForTotal, 0);
   const commitReps = (value: string) => { const parsed = parseReps(value); onPatch({ reps: value, reps_min: parsed.valid ? parsed.min : null, reps_max: parsed.valid ? parsed.max : null }); };
   const commitLoad = (value: string) => {
-    const result = validateLoad(value, editableLoadMode, programUnit, row.reps, row.rpe);
+    const normalized = evaluateLoadExpression(value);
+    const result = validateLoad(normalized ?? value, editableLoadMode, programUnit, row.reps, row.rpe);
     if (result.valid) onPatch({ load_mode: editableLoadMode, load_value: result.min === result.max ? result.min : null, load_min: result.min, load_max: result.max });
-    return result;
+    return result.valid && normalized !== null ? { ...result, value: normalized } : result;
   };
   return <div role="row" className={`builder-grid-row with-athlete-columns${layoutEditing ? ' layout-editing-row' : ''}`}>
     <ExerciseNameCell row={row} index={rowIndex} exercise={chosenExercise} exercises={exercises} onChoose={(item) => onPatch(item.id.startsWith('draft:')
@@ -279,7 +299,7 @@ function ProgramRow({ row, rowIndex, dayId, exercises, programUnit, setTypeOptio
     <EditableGridCell row={rowIndex} column={2} label="Sets" value={row.sets === null ? '' : String(row.sets)} inputMode="numeric" onCommit={(value) => { if (!value) onPatch({ sets: null }); else { const parsed = Number(value); if (Number.isInteger(parsed) && parsed > 0 && parsed <= 100) onPatch({ sets: parsed }); } }} onClear={() => onPatch({ sets: null })} />
     <EditableGridCell row={rowIndex} column={3} label="Reps" value={row.reps} inputMode="numeric" onCommit={commitReps} onClear={() => commitReps('')} className={row.reps && !parseReps(row.reps).valid ? 'cell-invalid' : ''} />
     <EditableGridCell row={rowIndex} column={4} label="RPE" value={row.rpe === null ? '' : row.rpe.toFixed(1).replace('.0', '')} inputMode="decimal" placeholder="5–10" className={row.rpe !== null ? `rpe-cell rpe-${Math.floor(row.rpe)}` : ''} onCommit={(value) => { const parsed = value ? Number(value) : null; if (parsed === null || (parsed >= 5 && parsed <= 10 && parsed * 2 === Math.trunc(parsed * 2))) onPatch({ rpe: parsed }); }} onClear={() => onPatch({ rpe: null })} />
-    <div role="gridcell" data-grid-cell={`${rowIndex}:5`} className="builder-cell load-cell"><span className="load-mode-note">{editableLoadMode === 'absolute' ? programUnit : editableLoadMode === 'percent' ? '%' : 'RPE'}</span>{editableLoadMode === 'rpe' ? <span className="load-mode-note">Derived</span> : <input aria-label="Load" inputMode="decimal" key={`${row.id}-${mode}`} defaultValue={loadValue} onBlur={(event) => { const result = commitLoad(event.currentTarget.value); if (result.valid && result.min === result.max && result.min !== null) event.currentTarget.value = String(result.min); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); window.requestAnimationFrame(() => focusProgramGridCell(rowIndex + 1, 5)); } else if (event.key === 'Tab') { event.preventDefault(); event.currentTarget.blur(); window.requestAnimationFrame(() => focusProgramGridCell(rowIndex, event.shiftKey ? 4 : 6)); } else if (event.key === 'Escape') event.currentTarget.value = loadValue; }} />}{editableLoadMode === 'percent' && <select aria-label="Percent basis" value={row.percent_of ?? 'e1rm'} onChange={(event) => onPatch({ percent_of: event.target.value as 'e1rm' | 'tm' })}><option value="e1rm">e1RM</option><option value="tm">TM</option></select>}</div>
+    <div role="gridcell" data-grid-cell={`${rowIndex}:5`} className="builder-cell load-cell"><span className="load-mode-note">{editableLoadMode === 'absolute' ? programUnit : editableLoadMode === 'percent' ? '%' : 'RPE'}</span>{editableLoadMode === 'rpe' ? <span className="load-mode-note">Derived</span> : <><input aria-label="Load" inputMode="decimal" key={`${row.id}-${mode}`} defaultValue={loadValue} onBlur={(event) => { const result = commitLoad(event.currentTarget.value); if (result.valid && result.min === result.max && result.min !== null) event.currentTarget.value = String(result.min); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); window.requestAnimationFrame(() => focusProgramGridCell(rowIndex + 1, 5)); } else if (event.key === 'Tab') { event.preventDefault(); event.currentTarget.blur(); window.requestAnimationFrame(() => focusProgramGridCell(rowIndex, event.shiftKey ? 4 : 6)); } else if (event.key === 'Escape') event.currentTarget.value = loadValue; }} />{(['+', '−', '×', '÷'] as const).map((symbol) => <button type="button" className="load-math-key" key={symbol} aria-label={`Insert ${symbol}`} onMouseDown={(event) => event.preventDefault()} onClick={(event) => { const input = event.currentTarget.parentElement?.querySelector('input'); if (!input) return; const operator = symbol === '−' ? '-' : symbol === '×' ? '*' : symbol === '÷' ? '/' : symbol; const start = input.selectionStart ?? input.value.length; input.setRangeText(` ${operator} `, start, input.selectionEnd ?? start, 'end'); input.focus(); }} >{symbol}</button>)}</>}{editableLoadMode === 'percent' && <select aria-label="Percent basis" value={row.percent_of ?? 'e1rm'} onChange={(event) => onPatch({ percent_of: event.target.value as 'e1rm' | 'tm' })}><option value="e1rm">e1RM</option><option value="tm">TM</option></select>}</div>
     <EditableGridCell row={rowIndex} column={6} label="Coach notes" value={row.notes_coach ?? ''} placeholder="Add note" onCommit={(value) => onPatch({ notes_coach: value || null })} onClear={() => onPatch({ notes_coach: null })} />
     <div role="gridcell" className="athlete-grid-cell" title={orderedLogs.filter((item) => item.load_lifted !== null).map((item) => `Set ${item.set_number}: ${item.load_lifted} ${programUnit}`).join(' · ') || 'No load logged'} aria-label={`Load lifted by set: ${loadSummary}`}>{loadSummary}</div><div role="gridcell" className="athlete-grid-cell" title={orderedLogs.filter((item) => item.rpe_lifted !== null).map((item) => `Set ${item.set_number}: RPE ${item.rpe_lifted}`).join(' · ') || 'No RPE logged'} aria-label={`RPE lifted by set: ${rpeSummary}`}>{rpeSummary}</div><div role="gridcell" className="athlete-grid-cell athlete-grid-log-note" title={notesSummary}>{notesSummary}</div><div role="gridcell" className="athlete-grid-cell athlete-grid-total" aria-label={`Total load volume: ${totalLifted ? `${totalLifted.toLocaleString()} ${programUnit}` : 'not logged'}`}>{totalLifted ? `${totalLifted.toLocaleString()} ${programUnit}` : '—'}</div>
     <div className="row-actions"><button aria-label="Duplicate row" title="Duplicate row" onClick={onDuplicate}>⧉</button><button aria-label="Delete row" title="Delete row" onClick={onDelete}>×</button>{layoutEditing && <LayoutResizeGrip label="exercise row height" orientation="horizontal" value={layout.rowHeight} min={40} max={88} step={4} onPreview={(rowHeight) => onLayoutPreview({ ...layout, rowHeight })} onCommit={(rowHeight) => onLayoutCommit({ ...layout, rowHeight })} onCancel={onLayoutCancel} />}</div>
