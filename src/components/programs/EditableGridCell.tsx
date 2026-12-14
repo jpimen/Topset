@@ -13,6 +13,7 @@ interface EditableGridCellProps {
   disabled?: boolean;
   className?: string;
   placeholder?: string;
+  inputMode?: 'numeric' | 'decimal' | 'text';
 }
 
 export function focusProgramGridCell(row: number, column: number) {
@@ -20,7 +21,7 @@ export function focusProgramGridCell(row: number, column: number) {
     ?.focus();
 }
 
-export function EditableGridCell({ row, column, label, value, onCommit, onClear, options, optionLabels, inputOptions, disabled = false, className = '', placeholder = '—' }: EditableGridCellProps) {
+export function EditableGridCell({ row, column, label, value, onCommit, onClear, options, optionLabels, inputOptions, disabled = false, className = '', placeholder = '—', inputMode = 'text' }: EditableGridCellProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const inputRef = useRef<HTMLInputElement | HTMLSelectElement>(null);
@@ -92,7 +93,7 @@ export function EditableGridCell({ row, column, label, value, onCommit, onClear,
         </select>
       ) : (
         <>
-          <input ref={inputRef as React.RefObject<HTMLInputElement>} aria-label={label} list={inputOptions ? `grid-options-${row}-${column}` : undefined} value={draft} placeholder={placeholder} disabled={disabled} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={handleKeyDown} />
+          <input ref={inputRef as React.RefObject<HTMLInputElement>} aria-label={label} inputMode={inputMode} list={inputOptions ? `grid-options-${row}-${column}` : undefined} value={draft} placeholder={placeholder} disabled={disabled} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={handleKeyDown} />
           {inputOptions && <datalist id={`grid-options-${row}-${column}`}>{inputOptions.map((option) => <option key={option} value={option} />)}</datalist>}
         </>
       ) : (
