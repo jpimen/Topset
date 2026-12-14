@@ -84,21 +84,15 @@ export function AthleteProgramPage() {
     setExporting(true);
     setExportStatus('');
     try {
-      const mobile = window.matchMedia('(max-width: 700px)').matches;
-      const blob = await createProgramPng(result.program, mobile);
-      const file = new File([blob], `${result.program.program.name || 'training-program'}-${mobile ? 'phone' : 'desktop'}.png`, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-        await navigator.share({ files: [file], title: result.program.program.name });
-        setExportStatus('Program image ready to save or share.');
-      } else {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = file.name;
-        link.click();
-        URL.revokeObjectURL(url);
-        setExportStatus('Program image downloaded.');
-      }
+      const blob = await createProgramPng(result.program);
+      const safeName = result.program.program.name.trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'training-program';
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${safeName}.png`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setExportStatus('Program image downloaded.');
     } catch (cause) {
       if (cause instanceof Error && cause.name === 'AbortError') return;
       setExportStatus(cause instanceof Error ? cause.message : 'Could not export this program.');
