@@ -25,6 +25,7 @@ export function AthleteProgramPage() {
   const { result, loading, error, refresh, refreshDeferred, offline, verifiedAt, warning, syncWarning } = useAthleteProgram(profile?.id, Object.keys(edits).length > 0);
   const [selectedBlockId, setSelectedBlockId] = useState('');
   const [selectedWeek, setSelectedWeek] = useState(0);
+  const locationKey = profile?.id && result?.assignment.id ? `topset:athlete-program-location:${profile.id}:${result.assignment.id}` : '';
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
   const [completedWeeks, setCompletedWeeks] = useState<Record<string, boolean>>({});
@@ -39,8 +40,19 @@ export function AthleteProgramPage() {
   const visibleWeeks = result ? result.program.weeks.filter((week) =>
     (week.block_id && displayBlocks.some((block) => block.id === week.block_id) ? week.block_id : LEGACY_BLOCK_ID) === activeBlockId,
   ) : [];
-  useEffect(() => { if (activeBlockId && activeBlockId !== selectedBlockId) { setSelectedBlockId(activeBlockId); setSelectedWeek(0); } }, [activeBlockId, selectedBlockId]);
+  useEffect(() => {
+    if (!activeBlockId) return;
+    if (activeBlockId !== selectedBlockId) {
+      let saved: { blockId?: string; weekId?: string } = {};
+      try { saved = JSON.parse(window.localStorage.getItem(locationKey) ?? '{}') as typeof saved; } catch { /* Use the first week when saved state is invalid. */ }
+      const targetBlock = displayBlocks.some((block) => block.id === saved.blockId) ? saved.blockId! : activeBlockId;
+      const targetWeeks = result?.program.weeks.filter((week) => (week.block_id && displayBlocks.some((block) => block.id === week.block_id) ? week.block_id : LEGACY_BLOCK_ID) === targetBlock) ?? [];
+      const targetIndex = targetWeeks.findIndex((week) => week.id === saved.weekId);
+      setSelectedBlockId(targetBlock); setSelectedWeek(Math.max(0, targetIndex));
+    }
+  }, [activeBlockId, selectedBlockId, locationKey, displayBlocks, result]);
   useEffect(() => { if (selectedWeek >= visibleWeeks.length) setSelectedWeek(0); }, [visibleWeeks.length, selectedWeek]);
+  useEffect(() => { const week = visibleWeeks[selectedWeek]; if (!locationKey || !week) return; try { window.localStorage.setItem(locationKey, JSON.stringify({ blockId: activeBlockId, weekId: week.id })); } catch { /* Keep the selection for this session. */ } }, [locationKey, activeBlockId, selectedWeek, visibleWeeks]);
   useEffect(() => {
     if (!supabase || !result?.assignment.id) return;
     let active = true;
