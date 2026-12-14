@@ -98,6 +98,15 @@ function applyAction(document: ProgramDocument, action: ProgramAction): ProgramD
   if (action.type === 'rename-block') {
     return { ...document, blocks: (document.blocks ?? []).map((block) => block.id === action.blockId ? { ...block, name: action.name } : block) };
   }
+  if (action.type === 'reorder-blocks') {
+    const blocks = [...(document.blocks ?? [])].sort((a, b) => a.position - b.position);
+    const from = blocks.findIndex((item) => item.id === action.fromId);
+    const to = blocks.findIndex((item) => item.id === action.toId);
+    if (from < 0 || to < 0 || from === to) return document;
+    const [moved] = blocks.splice(from, 1);
+    blocks.splice(to, 0, moved);
+    return { ...document, blocks: blocks.map((block, position) => ({ ...block, position })) };
+  }
   if (action.type === 'add-week') {
     const weekNumber = document.weeks.reduce((max, week) => Math.max(max, week.week_number), 0) + 1;
     const latestWeek = (weeks: typeof document.weeks) => weeks.reduce<typeof document.weeks[number] | null>((latest, week) =>
@@ -120,6 +129,16 @@ function applyAction(document: ProgramDocument, action: ProgramAction): ProgramD
     }] };
   }
   if (action.type === 'delete-week') return { ...document, weeks: document.weeks.filter((week) => week.id !== action.weekId).map((week, index) => ({ ...week, week_number: index + 1 })) };
+  if (action.type === 'reorder-weeks') {
+    const ordered = document.weeks.filter((week) => week.block_id === action.blockId);
+    const from = ordered.findIndex((item) => item.id === action.fromId);
+    const to = ordered.findIndex((item) => item.id === action.toId);
+    if (from < 0 || to < 0 || from === to) return document;
+    const [moved] = ordered.splice(from, 1);
+    ordered.splice(to, 0, moved);
+    let index = 0;
+    return { ...document, weeks: document.weeks.map((week) => week.block_id === action.blockId ? { ...ordered[index], week_number: ++index } : week) };
+  }
   const weeks = document.weeks.map((week) => {
     if (week.id !== ('weekId' in action ? action.weekId : undefined)) return week;
     if (action.type === 'rename-week') return { ...week, name: action.name };

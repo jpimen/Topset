@@ -94,9 +94,11 @@ export type ProgramAction =
   | { type: 'add-block' }
   | { type: 'delete-block'; blockId: string }
   | { type: 'rename-block'; blockId: string; name: string }
+  | { type: 'reorder-blocks'; fromId: string; toId: string }
   | { type: 'add-week'; blockId?: string | null }
   | { type: 'delete-week'; weekId: string }
   | { type: 'rename-week'; weekId: string; name: string }
+  | { type: 'reorder-weeks'; blockId: string | null; fromId: string; toId: string }
   | { type: 'add-day'; weekId: string }
   | { type: 'delete-day'; weekId: string; dayId: string }
   | { type: 'rename-day'; weekId: string; dayId: string; name: string }
