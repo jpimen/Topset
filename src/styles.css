@@ -82,8 +82,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .keep-note svg { width: 16px; height: 16px; color: var(--gold-text); }
 .forgot-password-link { color: var(--gold-text); font-size: 12px; font-weight: 700; text-decoration: none; }
 .forgot-password-link:hover { color: var(--gold-hover); text-decoration: underline; text-underline-offset: 3px; }
-.recovery-resend { align-self: flex-start; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
-.recovery-resend:disabled { cursor: wait; opacity: .6; }
 .auth-button { width: 100%; min-height: 60px; padding: 0 22px; border: 1px solid transparent; border-radius: var(--radius-button); display: inline-flex; align-items: center; justify-content: center; gap: 12px; color: var(--text-on-gold); background: linear-gradient(105deg, var(--gold-light), var(--gold)); box-shadow: 0 8px 22px var(--shadow-button); font-size: 15px; font-weight: 800; transition: transform .18s, box-shadow .18s, filter .18s; }
 .auth-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 27px var(--shadow-button-hover); filter: brightness(1.04); }
 .auth-button:active:not(:disabled) { transform: translateY(0); }

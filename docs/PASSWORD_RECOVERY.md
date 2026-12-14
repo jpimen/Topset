@@ -1,7 +1,5 @@
-# Password recovery email setup
+# Password recovery
 
-The website requests recovery emails through Supabase Auth and verifies the code with `verifyOtp` using type `recovery`. The local Supabase configuration points to `supabase/templates/recovery.html`, which renders the six-digit code with `{{ .Token }}`.
+Topset uses Supabase Auth's default password recovery email link, so no custom SMTP service or email template is required. The link redirects to `/reset-password`, where the user sets a new password. The page updates the password through Supabase Auth and signs the recovery session out afterward.
 
-For a hosted Supabase project, update the recovery email template in **Authentication → Email Templates → Reset Password**. The template must display `{{ .Token }}` instead of relying on `{{ .ConfirmationURL }}`. Supabase's hosted email template settings are managed in the Supabase dashboard and are not changed by pushing this repository.
-
-After updating the hosted template, request a reset from `/forgot-password`, enter the six-digit code from the email, and choose a new password. Supabase's email delivery settings and rate limits still apply.
+The deployed Supabase project must allow the app's `/reset-password` URL under **Authentication → URL Configuration → Redirect URLs**. The production URL and current preview URL are configured in the hosted project. Local Supabase also allows `http://localhost:5173/reset-password` in `supabase/config.toml`.
