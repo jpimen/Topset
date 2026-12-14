@@ -50,6 +50,15 @@ function getAuthErrorMessage(error: unknown): string {
   const code = typeof details.code === 'string' ? details.code.toLowerCase() : '';
   const name = typeof details.name === 'string' ? details.name.toLowerCase() : '';
   if (error instanceof TypeError || name.includes('retryablefetch') || /failed to fetch|network error|fetch failed|load failed/i.test(message)) return networkErrorMessage;
+  if (code === 'email_address_not_authorized' || /email address.*not authorized|only send.*team members/i.test(message)) {
+    return 'This project can only send auth emails to its organization members until custom SMTP is configured. Contact the app administrator to finish email setup.';
+  }
+  if (code === 'over_email_send_rate_limit' || /email rate limit exceeded|too many emails/i.test(message)) {
+    return 'Too many reset emails were requested. Wait a while before trying again.';
+  }
+  if (/error sending (recovery|password reset) email|failed to send.*email/i.test(message)) {
+    return 'The email service could not deliver this message. The app administrator needs to check the Supabase SMTP settings.';
+  }
   if (normalizedMessage.includes('email not confirmed') || code.includes('email_not_confirmed')) return 'Your email address is not confirmed yet. Check your inbox, then try signing in again.';
   if (code.includes('otp_expired') || /token has expired|invalid otp|invalid token/i.test(message)) return 'That code is invalid or expired. Request a new code and try again.';
   if (normalizedMessage.includes('provider is not enabled') || code.includes('provider_disabled')) return 'Google sign-in is not enabled for this Supabase project. Enable Google under Authentication → Providers, then try again.';
