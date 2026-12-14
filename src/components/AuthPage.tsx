@@ -13,6 +13,7 @@ type FieldErrors = Record<string, string>;
 type WeightUnit = 'kg' | 'lb';
 
 const networkErrorMessage = "Can't reach the Topset server. Check that local Supabase is running (npx supabase start) and that your .env is correct.";
+type RecoveryStep = 'email' | 'code' | 'password';
 const liftClasses: Record<WeightUnit, Record<'male' | 'female', string[]>> = {
   kg: {
     male: ['53 kg', '59 kg', '66 kg', '74 kg', '83 kg', '93 kg', '105 kg', '120 kg', '120+ kg', 'Other'],
@@ -51,6 +52,7 @@ function getAuthErrorMessage(error: unknown): string {
   const name = typeof details.name === 'string' ? details.name.toLowerCase() : '';
   if (error instanceof TypeError || name.includes('retryablefetch') || /failed to fetch|network error|fetch failed|load failed/i.test(message)) return networkErrorMessage;
   if (normalizedMessage.includes('email not confirmed') || code.includes('email_not_confirmed')) return 'Your email address is not confirmed yet. Check your inbox, then try signing in again.';
+  if (code.includes('otp_expired') || /token has expired|invalid otp|invalid token/i.test(message)) return 'That code is invalid or expired. Request a new code and try again.';
   if (normalizedMessage.includes('provider is not enabled') || code.includes('provider_disabled')) return 'Google sign-in is not enabled for this Supabase project. Enable Google under Authentication → Providers, then try again.';
   if (normalizedMessage.includes('already registered') || normalizedMessage.includes('already been registered') || code.includes('user_already_exists')) return 'An account with this email is already registered. Sign in instead.';
   if (normalizedMessage.includes('invalid login credentials') || code.includes('invalid_credentials')) return 'Email or password is incorrect. Check your details and try again.';
@@ -80,28 +82,56 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [signupSex, setSignupSex] = useState<'' | 'male' | 'female'>('');
   const [signupWeightClass, setSignupWeightClass] = useState('');
   const [inviteCode, setInviteCode] = useState(searchParams.get('invite') ?? '');
+  const [recoveryStep, setRecoveryStep] = useState<RecoveryStep>('email');
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [recoveryCode, setRecoveryCode] = useState('');
   const isCredentialsStep = mode === 'signup' && selectedRole !== null;
 
   if (loading) return <main className="state-screen auth-state-screen"><span className="spinner" />Checking your account…</main>;
-  if (session && mode !== 'reset-password') return <Navigate to={profile ? `/${profile.role}` : '/'} replace />;
+  if (session && (mode === 'login' || mode === 'signup')) return <Navigate to={profile ? `/${profile.role}` : '/'} replace />;
 
-  async function sendPasswordReset(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function requestPasswordReset(email: string) {
     if (!supabase || !configured) return;
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get('email') ?? '').trim();
     const parsed = z.email('Enter a valid email address.').safeParse(email);
     setError(null);
     setNotice(null);
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Enter a valid email address.'); return; }
     setBusy(true);
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${window.location.origin}/reset-password` });
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(parsed.data);
       if (resetError) throw resetError;
-      setNotice('If an account exists for this email, a password reset link is on its way.');
+      setRecoveryEmail(parsed.data);
+      setRecoveryCode('');
+      setRecoveryStep('code');
+      setNotice('If an account exists for this email, a password reset code is on its way.');
     } catch (resetError) {
       console.error('Supabase password reset request failed', resetError);
       setError(getAuthErrorMessage(resetError));
+    } finally { setBusy(false); }
+  }
+
+  async function sendPasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    await requestPasswordReset(String(form.get('email') ?? '').trim());
+  }
+
+  async function verifyPasswordResetCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !configured) return;
+    const parsedCode = z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your email.').safeParse(recoveryCode.trim());
+    setError(null);
+    setNotice(null);
+    if (!parsedCode.success) { setError(parsedCode.error.issues[0]?.message ?? 'Enter the 6-digit code from your email.'); return; }
+    setBusy(true);
+    try {
+      const { error: verifyError } = await supabase.auth.verifyOtp({ email: recoveryEmail, token: parsedCode.data, type: 'recovery' });
+      if (verifyError) throw verifyError;
+      setRecoveryStep('password');
+      setNotice('Code verified. Choose a new password.');
+    } catch (verifyError) {
+      console.error('Supabase password reset code verification failed', verifyError);
+      setError(getAuthErrorMessage(verifyError));
     } finally { setBusy(false); }
   }
 
@@ -120,6 +150,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
+      const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+      if (signOutError) throw signOutError;
       setNotice('Your password has been updated. You can now sign in with it.');
       window.setTimeout(() => navigate('/login', { replace: true }), 1200);
     } catch (updateError) {
@@ -301,13 +333,17 @@ export function AuthPage({ mode }: { mode: Mode }) {
           <div className="auth-card-top"><div className="card-brandline"><span className="card-brand-mark"><Icon name="barbell" /></span><span className="eyebrow">TOPSET PLATFORM</span></div><div className="auth-header-actions"><span className="calibration-mark"><Icon name="shield" /> SECURE SIGN-IN</span><ThemeToggle variant="icon" className="theme-toggle-auth" /></div></div>
           <p className="eyebrow welcome-eyebrow"><span className="eyebrow-dot" /> {mode === 'reset-password' ? 'SECURE YOUR ACCOUNT' : mode === 'forgot-password' ? 'ACCOUNT RECOVERY' : 'WELCOME BACK'}</p>
           <h1>{mode === 'reset-password' ? <>Choose a new <em>password</em></> : mode === 'forgot-password' ? <>Forgot your <em>password?</em></> : <>Sign in to <em>Topset</em></>}</h1>
-          <p className="auth-subtitle">{mode === 'reset-password' ? 'Set a new password for your Topset account.' : mode === 'forgot-password' ? 'Enter your email and we’ll send you a password reset link.' : 'Pick up where your last session left off.'}</p>
+          <p className="auth-subtitle">{mode === 'reset-password' || (mode === 'forgot-password' && recoveryStep === 'password') ? 'Set a new password for your Topset account.' : mode === 'forgot-password' && recoveryStep === 'code' ? `Enter the 6-digit code sent to ${recoveryEmail}.` : mode === 'forgot-password' ? 'Enter your email and we will send you a password reset code.' : 'Pick up where your last session left off.'}</p>
           {error && <AlertBanner tone="error" message={error} />}
           {notice && <AlertBanner tone="success" message={notice} />}
-          {mode === 'forgot-password' ? <form className="auth-form login-form" onSubmit={(event) => void sendPasswordReset(event)} noValidate>
+          {mode === 'forgot-password' && recoveryStep === 'email' ? <form className="auth-form login-form" onSubmit={(event) => void sendPasswordReset(event)} noValidate>
             <TextInput label="Email address" name="email" type="email" autoComplete="email" placeholder="you@example.com" icon={<Icon name="mail" />} />
-            <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Send reset link</Button>
-          </form> : mode === 'reset-password' ? <form className="auth-form login-form" onSubmit={(event) => void updatePassword(event)} noValidate>
+            <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Send reset code</Button>
+          </form> : mode === 'forgot-password' && recoveryStep === 'code' ? <form className="auth-form login-form" onSubmit={(event) => void verifyPasswordResetCode(event)} noValidate>
+            <TextInput label="6-digit code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" placeholder="Enter code" value={recoveryCode} onChange={(event) => setRecoveryCode(event.currentTarget.value.replace(/\D/g, '').slice(0, 6))} />
+            <Button loading={busy} disabled={!configured || recoveryCode.length !== 6} icon={<Icon name="arrow" />}>Verify code</Button>
+            <button className="forgot-password-link recovery-resend" type="button" disabled={busy} onClick={() => void requestPasswordReset(recoveryEmail)}>Resend code</button>
+          </form> : (mode === 'reset-password' || (mode === 'forgot-password' && recoveryStep === 'password')) ? <form className="auth-form login-form" onSubmit={(event) => void updatePassword(event)} noValidate>
             <PasswordInput id="new-password" name="password" autoComplete="new-password" label="New password" placeholder="Enter a new password" show={showPassword} onToggle={() => setShowPassword((value) => !value)} />
             <PasswordInput id="confirm-new-password" name="confirmPassword" autoComplete="new-password" label="Confirm new password" placeholder="Enter it again" show={showPassword} onToggle={() => setShowPassword((value) => !value)} />
             <Button loading={busy} disabled={!configured} icon={<Icon name="arrow" />}>Update password</Button>
